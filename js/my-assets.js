@@ -71,6 +71,22 @@ function bind(){
   $('balanceMode').onchange=updateBalanceMode;
   $('saveAsset').onclick=saveAsset; $('refreshPortfolio').onclick=refresh;
   $('saveCryptoEntry').onclick=saveCryptoEntry;
+  for(const [ids,buttonId,save] of [
+    [['assetQuantity','assetCashKrw','assetCashUsd'],'saveAsset',saveAsset],
+    [['balanceAmount'],'savePlatformBalance',savePlatformBalance],
+    [['cryptoQuantity'],'saveCryptoEntry',saveCryptoEntry],
+  ]){
+    let enterSaving=false;
+    ids.forEach(id=>$(id).addEventListener('keydown',async event=>{
+      if(event.key!=='Enter'||event.isComposing||event.keyCode===229)return;
+      event.preventDefault();
+      const button=$(buttonId);
+      if(event.repeat||enterSaving||button.disabled||!event.target.closest('.modal-backdrop.open'))return;
+      enterSaving=true;button.disabled=true;
+      try{await save()}finally{enterSaving=false;button.disabled=false}
+    }));
+  }
+
   $('cryptoTotalSource').onclick=e=>{const b=e.target.closest('[data-crypto-source]');if(b)setCryptoTotalSource(b.dataset.cryptoSource)};
   $('cryptoLocationFilter').onclick=e=>{const b=e.target.closest('[data-location-filter]');if(!b)return;cryptoLocationFilter=b.dataset.locationFilter;renderCryptoPortfolio()};
   $('classFilter').onclick=e=>{const b=e.target.closest('[data-class]');if(!b)return;filter=b.dataset.class;document.querySelectorAll('#classFilter .chip').forEach(x=>x.classList.toggle('active',x===b));renderAssets()};
