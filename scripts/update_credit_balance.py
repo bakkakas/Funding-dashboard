@@ -11,8 +11,21 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'credit_balance_data.json'
-URL = 'http://freesis.kofia.or.kr/meta/getMetaDataList.do'
+URL = 'https://freesis.kofia.or.kr/meta/getMetaDataList.do'
 START = date(2016, 1, 1)
+
+
+class SourceBlockedError(RuntimeError):
+    """The source explicitly rejected automated access; do not retry or bypass."""
+
+
+def read_response(response):
+    if response.headers.get('X-BotManager-Location'):
+        raise SourceBlockedError('KOFIA blocked automated access (BotManager); last good snapshot retained')
+    raw = response.read()
+    if not raw.strip():
+        raise ValueError('KOFIA returned an empty response; last good snapshot retained')
+    return parse_rows(json.loads(raw))
 
 
 def parse_rows(payload):
@@ -43,14 +56,16 @@ def fetch_rows(start, end):
                         'tmpV45': start.strftime('%Y%m%d'), 'tmpV46': end.strftime('%Y%m%d')}}
     req = Request(URL, data=json.dumps(body).encode(), headers={
         'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0',
-        'Referer': 'http://freesis.kofia.or.kr/'})
+        'Referer': 'https://freesis.kofia.or.kr/'})
     for attempt in range(3):
         try:
             with urlopen(req, timeout=35) as response:
-                rows = parse_rows(json.load(response))
+                rows = read_response(response)
             if any(not start.isoformat() <= row['date'] <= end.isoformat() for row in rows):
                 raise ValueError('Response outside requested dates')
             return rows
+        except SourceBlockedError:
+            raise
         except Exception:
             if attempt == 2:
                 raise
@@ -70,7 +85,7 @@ def main():
             rows[row['date']] = row
         start = end + timedelta(days=1)
     ordered = sorted(rows.values(), key=lambda row: row['date'])
-    snapshot = {'source': 'KOFIA FreeSIS', 'sourceUrl': 'http://freesis.kofia.or.kr/',
+    snapshot = {'source': 'KOFIA FreeSIS', 'sourceUrl': 'https://freesis.kofia.or.kr/',
                 'statistic': 'STATSCU0100000070', 'unit': 'KRW million',
                 'metric': '신용거래융자 잔고', 'updatedAt': now.isoformat(),
                 'asOf': ordered[-1]['date'], 'rows': ordered}
