@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   update-data:
@@ -41,6 +42,7 @@ jobs:
           python3 send_telegram_alerts.py --min-severity high --limit 10
 
       - name: Commit changes
+        id: publish
         if: always() && !cancelled()
         run: |
           git config user.name "github-actions[bot]"
@@ -49,12 +51,27 @@ jobs:
           if [ -f alert_state.json ]; then
             git add alert_state.json
           fi
-          git diff --cached --quiet || git commit -m "chore: auto-update funding data"
-          git pull --rebase origin main
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-update funding data"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              sleep 2
+            done
+            exit 1
+          fi
+
+      - name: Request Pages rebuild
+        if: always() && !cancelled() && steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
 
       - name: Surface partial collection failure after publishing healthy data
-        if: steps.collect.outcome != 'success'
+        if: always() && !cancelled() && steps.collect.outcome != 'success'
         run: |
           echo "Funding collection was partial or failed; inspect funding_data.json meta.errors."
           exit 1
