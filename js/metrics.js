@@ -1,6 +1,7 @@
 import { COMPARISON_INTERVAL_HOURS } from './config.js';
 
 export function fundingFeeValue(latest){
+  if(latest.available===false)return null;
   if(latest.rawFundingRate != null) return Number(latest.rawFundingRate);
   return latest.lastFundingRate == null ? null : Number(latest.lastFundingRate);
 }
@@ -33,17 +34,19 @@ export function annualizedFromFee(pair, fee, latest={}){
 }
 
 export function comparableFeeFromAnnualized(annualizedPct){
+  if(annualizedPct==null)return null;
   const value=Number(annualizedPct);
   if(!Number.isFinite(value)) return null;
   return value / 100 / (24 / COMPARISON_INTERVAL_HOURS * 365);
 }
 
 export function periodFundingFee(summary){
-  if(!summary || summary.avgFundingRate == null || Number.isNaN(summary.avgFundingRate)) return null;
+  if(!summary || summary.count===0 || summary.avgFundingRate == null || Number.isNaN(summary.avgFundingRate)) return null;
   return Number(summary.avgFundingRate);
 }
 
 export function comparisonAnnualized(pair, latest, selectedWindow){
+  if(latest.available===false)return null;
   const fee = fundingFeeValue(latest);
   const annualized = annualizedFromFee(pair, fee, latest);
   if(annualized != null && !Number.isNaN(annualized)) return annualized;
@@ -83,7 +86,7 @@ export function serverCurrentComparisonStats({ data, asset, getLatestForPair }){
   const metrics=serverAssetMetrics(data, asset);
   const entries=metrics && metrics.current ? metrics.current.exchanges : null;
   if(!entries || !entries.length) return null;
-  return entries.map(entry=>metricEntryToComparisonItem({ entry, data, getLatestForPair })).filter(Boolean);
+  return entries.map(entry=>metricEntryToComparisonItem({ entry, data, getLatestForPair })).filter(item=>item && item.latest.available!==false);
 }
 
 export function currentComparisonStats({ data, selectedPair, selectedAsset, selectedWindow, liveLatestByPair, getPairsForAsset, getLatestForPair }){

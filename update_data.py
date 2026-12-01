@@ -783,7 +783,7 @@ def main(asset_id=None):
             "dex": pair.get("dex"),
             "fundingPeriodsPerDay": payments_per_day(pair),
             "fundingIntervalHours": funding_interval_hours(pair),
-            "windows": {},
+            "windows": {label: summarize([], payments_per_day(pair)) for label in WINDOWS},
             "latest": {},
             "rows": []
         }
@@ -818,6 +818,7 @@ def main(asset_id=None):
             })
             if old_pair:
                 old_pair["available"] = False
+                old_pair["latest"] = {**old_pair.get("latest", {}), "available": False, "stale": True}
                 old_pair["lastError"] = str(e)
                 old_pair["lastErrorAt"] = int(time.time() * 1000)
                 data["pairs"][key] = old_pair
