@@ -21,7 +21,7 @@ This is an incremental refactor, not a replacement app or a transaction ledger. 
 Migration compatibility: existing open clients can continue name-based holding writes, but direct browser snapshot writes are revoked in favor of the revision-checked RPC. Reload open portfolio tabs after release. Do not roll back only frontend code without accounting for that permission change. Prefer a forward fix; legacy columns, accounts and history were deliberately retained.
 
 ## Funding collection and loading
-`update_data.py` keeps last successful history for a failed source, marks it unavailable, publishes successful sources, and returns nonzero on partial failure. GitHub publishes the safe result even when collection/alert delivery fails, then exposes collection failure to the existing failure monitor. JSON writes reject non-finite values and replace files atomically.
+`update_data.py` keeps last successful history for a failed source, marks it unavailable, publishes successful sources, and returns nonzero on partial failure. GitHub publishes the safe result even when collection/alert delivery fails, explicitly requests a Pages rebuild for the bot commit, then exposes collection failure to the existing failure monitor. JSON writes reject non-finite values and replace files atomically.
 
 `funding_summary.json` contains current values and precomputed windows, not all historical rows. `data/funding-history/<sha256>.json` contains one pair's immutable history and is requested only when selected. The current and previous index generations are kept for in-flight readers. `funding_data.json` remains for collectors and old clients; it is not fetched by the new initial page. Use `python3 scripts/build_funding_publication.py` after deliberate source-data edits.
 
