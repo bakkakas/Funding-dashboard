@@ -1,7 +1,7 @@
 name: Update credit balances
 on:
-  schedule:
-    - cron: '17 11 * * *' # 20:17 KST; KOFIA daily publication, not intraday
+  # Daily collection runs on the OpenClaw Gateway at 20:17 Asia/Seoul.
+  # GitHub-hosted runners time out connecting to KOFIA; manual diagnostics only.
   workflow_dispatch:
 permissions:
   contents: write
