@@ -35,3 +35,33 @@ class CreditBalances(unittest.TestCase):
             with patch.object(credit, 'OUTPUT', path), patch.object(credit, 'fetch_rows', side_effect=TimeoutError), self.assertRaises(TimeoutError):
                 credit.main()
             self.assertEqual(path.read_text(), original)
+
+class SourceResponses(unittest.TestCase):
+    def test_blocked_response_is_explicit(self):
+        from unittest.mock import Mock
+        response = Mock(headers={'X-BotManager-Location': 'https://example.invalid/deny'})
+        with self.assertRaises(credit.SourceBlockedError):
+            credit.read_response(response)
+        response.read.assert_not_called()
+
+    def test_empty_response_rejected(self):
+        from unittest.mock import Mock
+        with self.assertRaisesRegex(ValueError, 'empty response'):
+            credit.read_response(Mock(headers={}, read=lambda: b''))
+
+    def test_block_does_not_retry(self):
+        from unittest.mock import Mock, patch
+        from datetime import date
+        response = Mock(headers={'X-BotManager-Location':'deny'})
+        manager = Mock()
+        manager.__enter__ = Mock(return_value=response)
+        manager.__exit__ = Mock(return_value=False)
+        with patch.object(credit, 'urlopen', return_value=manager) as request:
+            with self.assertRaises(credit.SourceBlockedError):
+                credit.fetch_rows(date(2026,11,25), date(2026,12,1))
+            self.assertEqual(request.call_count, 1)
+
+    def test_valid_response(self):
+        from unittest.mock import Mock
+        raw=b'{"ds1":[{"TMPV1":"20261127","TMPV2":30,"TMPV3":20,"TMPV4":10}]}'
+        self.assertEqual(credit.read_response(Mock(headers={}, read=lambda: raw))[0]['date'], '2026-11-27')
