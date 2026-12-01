@@ -1,3 +1,4 @@
+import { budgetQuantity } from './budget-quantity.js?v=1';
 import { effectivePortfolio, validBalance, balanceMode, autoCashBreakdown, isCash } from './platform-balance.js?v=4';
 import { groupPlatformAssets, platformName, platformTotals, platformUsdTotals } from './portfolio-platforms.js?v=2';
 import { allocationClass, calculateAllocation } from './portfolio-allocation.js?v=1';
@@ -64,7 +65,10 @@ function bind(){
   $('addAssetFromHoldings').onclick=()=>openAssetModal();
   $('addCryptoEntry').onclick=()=>openCryptoEntryModal();
   $('assetType').onchange=chooseAssetType;
-  $('assetQuery').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderSearch,250)};
+  $('assetBudgetAmount').oninput=renderBudgetEstimate;
+  $('assetBudgetRefresh').onclick=loadBudgetQuote;
+  $('assetBudgetApply').onclick=()=>{const quantity=currentBudgetQuantity();if(quantity==null){renderBudgetEstimate();return;}$('assetQuantity').value=String(quantity);formatNumberInputs($('assetModal'));$('assetQuantity').focus();};
+  $('assetQuery').oninput=()=>{selectedSearchAsset=null;resetBudgetQuote();clearTimeout(searchTimer);searchTimer=setTimeout(renderSearch,250)};
   $('cryptoAssetQuery').oninput=()=>{clearTimeout(cryptoSearchTimer);cryptoSearchTimer=setTimeout(renderCryptoSearch,250)};
   $('confirmPlatformAction').onclick=savePlatformAction;
   $('savePlatformBalance').onclick=savePlatformBalance;
@@ -353,13 +357,43 @@ async function renderSearch(){
   document.querySelectorAll('.asset-result').forEach(b=>b.onclick=()=>selectAsset(searchResults[Number(b.dataset.index)],b));
   status('assetStatus',searchResults.length?c('selectSearchResult'):c('noResults'),!searchResults.length);
 }
+let budgetQuote=null,budgetQuoteRequest=0;
+function resetBudgetQuote(){budgetQuoteRequest++;budgetQuote=null;$('assetBudgetPanel').hidden=true;$('assetBudgetApply').disabled=true;}
+function currentBudgetQuantity(){
+  if(!budgetQuote||budgetQuote.asset!==selectedSearchAsset||Date.now()-budgetQuote.time>300000)return null;
+  return budgetQuantity(inputNumber($('assetBudgetAmount').value),budgetQuote.price);
+}
+function renderBudgetEstimate(){
+  const en=lang==='en',quantity=currentBudgetQuantity();
+  $('assetBudgetApply').disabled=quantity==null;
+  const unit=selectedSearchAsset?.asset_class==='stock'?(en?' shares':'주'):'';
+  $('assetBudgetEstimate').textContent=quantity==null?(en?'Enter an amount with a current quote.':'현재가 확인 후 금액을 입력해 주세요.'):`${en?'Estimated':'예상'} ${quantity.toLocaleString(en?'en-US':'ko-KR',{maximumFractionDigits:8})}${unit}`;
+}
+async function loadBudgetQuote(){
+  resetBudgetQuote();const asset=selectedSearchAsset;
+  if(editingAssetId||!asset||asset.asset_class==='cash')return;
+  const request=budgetQuoteRequest,en=lang==='en';$('assetBudgetPanel').hidden=false;
+  $('assetBudgetLabel').textContent=`${en?'Planned purchase amount':'매수 예정 금액'} (${asset.currency})`;
+  $('assetBudgetRefresh').textContent=en?'Refresh price':'현재가 새로고침';$('assetBudgetApply').textContent=en?'Apply quantity':'수량에 적용';
+  $('assetBudgetNote').textContent=en?'Estimate excludes fees and slippage. No order is placed.':'수수료·슬리피지 제외 예상 수량 · 실제 매수 주문은 실행하지 않습니다.';
+  $('assetBudgetQuote').textContent=en?'Loading price…':'현재가 조회 중…';renderBudgetEstimate();
+  try{
+    const price=await quote(asset);
+    if(request!==budgetQuoteRequest||asset!==selectedSearchAsset)return;
+    if(!Number.isFinite(price)||price<=0)throw Error('Invalid quote');
+    budgetQuote={asset,price,time:Date.now()};
+    $('assetBudgetQuote').textContent=`${en?'Price':'현재가'} ${asset.currency} ${price.toLocaleString(en?'en-US':'ko-KR',{maximumFractionDigits:8})} · ${new Date().toLocaleTimeString(en?'en-US':'ko-KR',{hour:'2-digit',minute:'2-digit'})} ${en?'checked':'조회'}`;
+    renderBudgetEstimate();
+  }catch{if(request!==budgetQuoteRequest)return;$('assetBudgetQuote').textContent=en?'Price unavailable. Refresh to retry.':'현재가를 불러오지 못했어요. 새로고침으로 다시 시도해 주세요.';renderBudgetEstimate();}
+}
 function toggleCashFields(isCash){document.querySelectorAll('.standard-quantity').forEach(element=>element.hidden=isCash);$('cashBalanceFields').hidden=!isCash}
-function selectAsset(a,b){if(editingAssetId)$('assetClass').value=a.asset_class;selectedSearchAsset=a;$('selectedAsset').value=a.symbol;document.querySelectorAll('.asset-result').forEach(x=>x.classList.toggle('active',x===b));status('assetStatus',a.asset_class==='cash'?c('cashBalanceHelp'):`${a.name} ${c('selected')}`);toggleCashFields(a.asset_class==='cash')}
+function selectAsset(a,b){if(editingAssetId)$('assetClass').value=a.asset_class;selectedSearchAsset=a;$('selectedAsset').value=a.symbol;document.querySelectorAll('.asset-result').forEach(x=>x.classList.toggle('active',x===b));status('assetStatus',a.asset_class==='cash'?c('cashBalanceHelp'):`${a.name} ${c('selected')}`);toggleCashFields(a.asset_class==='cash');loadBudgetQuote()}
 function chooseAssetType(){
+  resetBudgetQuote();$('assetBudgetAmount').value='';
   clearTimeout(searchTimer);addAssetType=$('assetType').value;selectedSearchAsset=null;searchResults=[];$('assetQuery').value='';$('selectedAsset').value='';$('assetResults').innerHTML='';if(!editingAssetId)$('assetQuantity').value='';$('assetCashKrw').value='';$('assetCashUsd').value='';$('assetEntryFields').hidden=!addAssetType;
   const cash=addAssetType==='cash';$('assetQuery').hidden=cash;$('assetSearchLabel').hidden=cash;toggleCashFields(cash);if(cash)selectAsset(CATALOG.find(a=>a.asset_class==='cash'));else status('assetStatus',c('selectSearchResult'));
 }
-function resetAssetForm(){addAssetType='';$('assetType').value='';$('assetTypeField').hidden=false;$('assetEntryFields').hidden=true;$('assetQuery').hidden=false;$('assetSearchLabel').hidden=false;clearTimeout(searchTimer);searchResults=[];selectedSearchAsset=null;editingAssetId=null;$('assetModalTitle').textContent=c('addAssetTitle');$('saveAsset').textContent=c('save');$('assetQuery').disabled=false;$('assetQuery').value='';$('selectedAsset').value='';$('assetPlatform').value='';$('assetNickname').value='';$('assetQuantity').value='';$('assetCashKrw').value='';$('assetCashUsd').value='';$('assetResults').innerHTML='';toggleCashFields(false);status('assetStatus',c('selectSearchResult'))}
+function resetAssetForm(){resetBudgetQuote();$('assetBudgetAmount').value='';addAssetType='';$('assetType').value='';$('assetTypeField').hidden=false;$('assetEntryFields').hidden=true;$('assetQuery').hidden=false;$('assetSearchLabel').hidden=false;clearTimeout(searchTimer);searchResults=[];selectedSearchAsset=null;editingAssetId=null;$('assetModalTitle').textContent=c('addAssetTitle');$('saveAsset').textContent=c('save');$('assetQuery').disabled=false;$('assetQuery').value='';$('selectedAsset').value='';$('assetPlatform').value='';$('assetNickname').value='';$('assetQuantity').value='';$('assetCashKrw').value='';$('assetCashUsd').value='';$('assetResults').innerHTML='';toggleCashFields(false);status('assetStatus',c('selectSearchResult'))}
 function setupPlatformChoice(){
   const names=groupPlatformAssets(assets).map(g=>g.name).filter(Boolean),current=$('assetPlatform').value.trim(),en=lang==='en';
   if(current&&!names.includes(current))names.push(current);
