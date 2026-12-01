@@ -1,3 +1,4 @@
+import { PORTFOLIO_RELEASE } from '../../../js/portfolio-release.js';
 import { portfolioQuoteInputs } from '../../../js/platform-balance.js';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { valuePortfolio, snapshotDate } from '../../../js/portfolio-snapshot.js';
@@ -11,6 +12,7 @@ async function rows(table:string,user?:string) {
 async function getJson(url:string) {const response=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0 (FundingDashboard)','Accept':'application/json'},signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('시세 제공처 응답 실패');return response.json();}
 const number=(v:unknown)=>Number(String(v??'').replaceAll(',',''));
 Deno.serve(async(req)=>{
+ if(req.method==='GET')return json({version:PORTFOLIO_RELEASE});
  if(req.method!=='POST')return json({error:'method not allowed'},405);
  try {
   const token=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';
@@ -36,19 +38,20 @@ Deno.serve(async(req)=>{
    const claim=await rpc('claim_portfolio_snapshot',{p_user:user_id,p_date:date});
    if(!claim){skipped++;continue;}
    try{
-    const [assets,cryptoEntries,settings]=await Promise.all([rows('portfolio_assets',user_id),rows('crypto_portfolio_entries',user_id),rows('portfolio_settings',user_id)]);
+    const [assets,cryptoEntries,settings,platforms]=await Promise.all([rows('portfolio_assets',user_id),rows('crypto_portfolio_entries',user_id),rows('portfolio_settings',user_id),rows('portfolio_platforms',user_id)]);
+    const platformBalances=Object.fromEntries(platforms.filter(p=>p.balance!=null).map(p=>[p.id,p.balance]));
     fxPromise??=getJson('https://open.er-api.com/v6/latest/USD').then(data=>{
      const fx=number(data.rates?.KRW);
      if(data.result!=='success'||!Number.isFinite(fx)||fx<=0||!data.time_last_update_unix||Date.now()/1000-data.time_last_update_unix>3*86400)throw Error('환율 조회 실패');return fx;
     });
     const fx=await fxPromise;
-    const effective=portfolioQuoteInputs({assets,cryptoEntries,platformBalances:settings[0]?.platform_balances,cryptoTotalSource:settings[0]?.crypto_total_source==='details'&&cryptoEntries.length?'details':'assets'});
+    const effective=portfolioQuoteInputs({assets,cryptoEntries,platformBalances,cryptoTotalSource:settings[0]?.crypto_total_source==='details'&&cryptoEntries.length?'details':'assets'});
     const ids=[...new Set([...effective.assets,...effective.cryptoEntries].filter(a=>a.quote_symbol?.startsWith('CG:')&&a.manual_price==null).map(a=>a.quote_symbol.slice(3)))];
     if(ids.length){
      const data=await getJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids.join(','))}&vs_currencies=usd`);
      for(const id of ids)if(!quotes.has('CG:'+id+'|USD'))quotes.set('CG:'+id+'|USD',Promise.resolve(number(data[id]?.usd)));
     }
-    const snapshot=await valuePortfolio({assets,cryptoEntries,cryptoTotalSource:settings[0]?.crypto_total_source,platformBalances:settings[0]?.platform_balances,fx,quote});
+    const snapshot=await valuePortfolio({assets,cryptoEntries,cryptoTotalSource:settings[0]?.crypto_total_source,platformBalances,fx,quote});
     await rpc('finish_portfolio_snapshot',{p_user:user_id,p_date:date,p_claim:claim,p_value:snapshot.total_value_krw,p_classes:snapshot.class_values,p_fx:fx});succeeded++;
    }catch(error){
     failed++;
@@ -57,6 +60,6 @@ Deno.serve(async(req)=>{
     await rpc('fail_portfolio_snapshot',{p_user:user_id,p_date:date,p_claim:claim,p_error:message.slice(0,120)});
    }
   }
-  return json({date,succeeded,failed,skipped},failed?207:200);
+  return json({version:PORTFOLIO_RELEASE,date,succeeded,failed,skipped},failed?207:200);
  }catch{return json({error:'snapshot collector failed; watchdog will detect missing completion'},500);}
 });

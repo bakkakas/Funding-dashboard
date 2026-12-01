@@ -1,3 +1,5 @@
+import { fundingDataRepository } from './funding-data-repository.js?v=1';
+const request=(url,options={})=>fetch(url,{...options,signal:AbortSignal.timeout(12000)});
 import {
   ASTER_PREMIUM_INDEX_URL,
   BINANCE_PREMIUM_INDEX_URL,
@@ -29,7 +31,7 @@ async function getVariationalListings(){
     return variationalStatsCache.promise;
   }
   variationalStatsCache.time = now;
-  variationalStatsCache.promise = fetch(VARIATIONAL_STATS_URL).then(res=>{
+  variationalStatsCache.promise = request(VARIATIONAL_STATS_URL).then(res=>{
     if(!res.ok) throw new Error('variational stats fetch failed');
     return res.json();
   }).then(json=>json.listings || []);
@@ -42,7 +44,7 @@ async function getOrbsPerpsFundingData(){
     return orbsPerpsFundingCache.promise;
   }
   orbsPerpsFundingCache.time = now;
-  orbsPerpsFundingCache.promise = fetch(ORBS_PERPS_AGGREGATED_FUNDING_URL, { cache:'no-store' }).then(res=>{
+  orbsPerpsFundingCache.promise = request(ORBS_PERPS_AGGREGATED_FUNDING_URL, { cache:'no-store' }).then(res=>{
     if(!res.ok) throw new Error('orbs perps aggregated funding fetch failed');
     return res.json();
   }).then(json=>json.PERPS_HUB || {});
@@ -51,7 +53,7 @@ async function getOrbsPerpsFundingData(){
 
 export async function fetchLiveLatest(pairKey, pair){
   if(pair.exchange === 'Binance'){
-    const res = await fetch(`${BINANCE_PREMIUM_INDEX_URL}?symbol=${pair.symbol}`);
+    const res = await request(`${BINANCE_PREMIUM_INDEX_URL}?symbol=${pair.symbol}`);
     if(!res.ok) throw new Error(`premiumIndex fetch failed: ${pairKey}`);
     const row = await res.json();
     state.liveLatestByPair[pairKey] = applyFundingInterval(pair, {
@@ -65,7 +67,7 @@ export async function fetchLiveLatest(pairKey, pair){
     return;
   }
   if(pair.exchange === 'Bybit'){
-    const res = await fetch(`${BYBIT_TICKERS_URL}?category=linear&symbol=${pair.symbol}`);
+    const res = await request(`${BYBIT_TICKERS_URL}?category=linear&symbol=${pair.symbol}`);
     if(!res.ok) throw new Error(`bybit ticker fetch failed: ${pairKey}`);
     const json = await res.json();
     const row = json.result.list[0];
@@ -82,7 +84,7 @@ export async function fetchLiveLatest(pairKey, pair){
   if(pair.exchange === 'Hyperliquid'){
     const payload = { type: 'metaAndAssetCtxs' };
     if(pair.dex) payload.dex = pair.dex;
-    const res = await fetch(HYPERLIQUID_INFO_URL, {
+    const res = await request(HYPERLIQUID_INFO_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -107,7 +109,7 @@ export async function fetchLiveLatest(pairKey, pair){
     return;
   }
   if(pair.exchange === 'Aster'){
-    const res = await fetch(`${ASTER_PREMIUM_INDEX_URL}?symbol=${pair.symbol}`);
+    const res = await request(`${ASTER_PREMIUM_INDEX_URL}?symbol=${pair.symbol}`);
     if(!res.ok) throw new Error(`aster premiumIndex fetch failed: ${pairKey}`);
     const row = await res.json();
     state.liveLatestByPair[pairKey] = applyFundingInterval(pair, {
@@ -122,9 +124,9 @@ export async function fetchLiveLatest(pairKey, pair){
   }
   if(pair.exchange === 'OKX'){
     const [fundingRes, markRes, indexRes] = await Promise.all([
-      fetch(`${OKX_FUNDING_RATE_URL}?instId=${encodeURIComponent(pair.symbol)}`),
-      fetch(`${OKX_MARK_PRICE_URL}?instType=SWAP&instId=${encodeURIComponent(pair.symbol)}`),
-      fetch(`${OKX_INDEX_TICKER_URL}?instId=${encodeURIComponent(pair.symbol.replace('-SWAP',''))}`),
+      request(`${OKX_FUNDING_RATE_URL}?instId=${encodeURIComponent(pair.symbol)}`),
+      request(`${OKX_MARK_PRICE_URL}?instType=SWAP&instId=${encodeURIComponent(pair.symbol)}`),
+      request(`${OKX_INDEX_TICKER_URL}?instId=${encodeURIComponent(pair.symbol.replace('-SWAP',''))}`),
     ]);
     if(!fundingRes.ok || !markRes.ok || !indexRes.ok) throw new Error(`okx funding fetch failed: ${pairKey}`);
     const fundingJson = await fundingRes.json();
@@ -166,7 +168,7 @@ export async function fetchLiveLatest(pairKey, pair){
   }
   if(pair.exchange === 'Orbs Perps Hub'){
     const [res, aggregated] = await Promise.all([
-      fetch(`${ORBS_PERPS_PREMIUM_INDEX_URL}?symbol=${pair.symbol}`),
+      request(`${ORBS_PERPS_PREMIUM_INDEX_URL}?symbol=${pair.symbol}`),
       getOrbsPerpsFundingData(),
     ]);
     if(!res.ok) throw new Error(`orbs perps premiumIndex fetch failed: ${pairKey}`);
@@ -188,7 +190,4 @@ export async function fetchLiveLatest(pairKey, pair){
   throw new Error(`Unsupported exchange: ${pair.exchange}`);
 }
 
-export async function loadDashboardData(){
-  const res = await fetch(`./funding_data.json?ts=${Date.now()}`, { cache: 'no-store' });
-  return res.json();
-}
+export const loadDashboardData=()=>fundingDataRepository.load();

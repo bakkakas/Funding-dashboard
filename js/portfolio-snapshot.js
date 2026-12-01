@@ -1,10 +1,11 @@
-import { effectivePortfolio, portfolioQuoteInputs } from './platform-balance.js?v=4';
+import { effectivePortfolio, portfolioQuoteInputs } from './platform-balance.js?v=5';
 import { calculateAllocation } from './portfolio-allocation.js?v=1';
 import { calculatePortfolioTotals } from './portfolio-totals.js';
 import { cashValueKrw } from './cash-balances.js';
 
 // Shared by the daily collector and browser: never persist incomplete valuations.
-export async function valuePortfolio({ assets=[], cryptoEntries=[], cryptoTotalSource='assets', platformBalances={}, fx, quote }) {
+export async function valuePortfolio({ assets=[], cryptoEntries=[], cryptoTotalSource='assets', platformBalances={}, platformBalancesById, fx, quote }) {
+  platformBalances=platformBalancesById ?? platformBalances;
   if (!Number.isFinite(fx) || fx <= 0) throw Error('환율 조회 실패');
   const source=cryptoTotalSource==='details'&&cryptoEntries.length?'details':'assets';
   const inputs=portfolioQuoteInputs({assets,cryptoEntries,platformBalances,cryptoTotalSource:source});
