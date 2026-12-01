@@ -38,3 +38,7 @@ test('editing requires both account and original row revision; no match is a con
  await assert.rejects(createPortfolioRepository({from:()=>query}).update('portfolio_assets','A',{id:'holding',updated_at:'old'},{quantity:1}),/다른 창/);
  assert.deepEqual(filters,[['id','holding'],['user_id','A'],['updated_at','old']]);
 });
+
+test('empty account reads history without creating a zero snapshot',async()=>{
+ const x=setup(async()=>({...data('A'),assets:[],cryptoEntries:[]}));x.controller.setUser('A');await x.controller.reload();assert.equal(x.writes.length,0);assert.deepEqual(x.histories,[['A']]);
+});
