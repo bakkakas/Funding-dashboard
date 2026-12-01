@@ -1,7 +1,7 @@
-import { effectivePortfolio, validBalance, balanceMode, autoCashBreakdown, isCash } from './platform-balance.js?v=3';
+import { effectivePortfolio, validBalance, balanceMode, autoCashBreakdown, isCash } from './platform-balance.js?v=4';
 import { groupPlatformAssets, platformName, platformTotals, platformUsdTotals } from './portfolio-platforms.js?v=2';
 import { allocationClass, calculateAllocation } from './portfolio-allocation.js?v=1';
-import { valuePortfolio, snapshotDate } from './portfolio-snapshot.js?v=5';
+import { valuePortfolio, snapshotDate } from './portfolio-snapshot.js?v=6';
 import { researchTarget, researchHref } from './asset-identity.js?v=7';
 import { CRYPTO_RESEARCH } from './crypto-research-map.js?v=2';
 import { authClient as db, signInWithGoogle } from './auth.js?v=1';
