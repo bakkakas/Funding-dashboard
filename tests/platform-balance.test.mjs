@@ -92,3 +92,12 @@ test('default USDT crypto allocation still counts as Cash in auto balance',async
  assert.equal(result.class_values.cash,1000000);
  assert.equal(result.class_values.crypto,0);
 });
+
+test('stable platform identity survives stale display labels and preserves legacy totals',async()=>{
+ const sample=[{id:'a',platform_id:'p1',nickname:'new name',asset_class:'crypto',allocation_class:'stock',quote_symbol:'FIXED:USD',quantity:100,currency:'USD'}];
+ const details=[{id:'b',platform_id:'p1',location:'old label',quantity:10,currency:'USD'}];
+ const b={enabled:true,amount:200,currency:'USD',mode:'auto_cash',asset_class:'cash',excluded_from_total:false};
+ const args={assets:sample,cryptoEntries:details,platformBalancesById:{p1:b},fx:1000,quote:()=>1};
+ const result=await valuePortfolio(args);assert.equal(result.total_value_krw,200000);assert.equal(result.class_values.stock,100000);assert.equal(result.class_values.cash,100000);
+ const renamed=await valuePortfolio({...args,assets:sample.map(a=>({...a,nickname:'another name'}))});assert.deepEqual(renamed,result);
+});

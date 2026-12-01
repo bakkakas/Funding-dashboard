@@ -1,3 +1,4 @@
+import { fundingDataRepository } from './funding-data-repository.js?v=1';
 import { setupFxTicker } from './fx-rate.js?v=2';
 import {
   ANALYTICS_BACKEND_CONFIGURED,
@@ -10,7 +11,7 @@ import {
   SUPABASE_FUNCTIONS_BASE_URL,
 } from './config.js';
 import { accountFromSession, authClient } from './auth.js?v=1';
-import { fetchLiveLatest, loadDashboardData } from './api.js?v=4';
+import { fetchLiveLatest, loadDashboardData } from './api.js?v=5';
 import {
   addDynamicFundingAsset,
   hydrateDynamicFundingHistory,
@@ -628,6 +629,13 @@ import { state } from './state.js';
 
     function render(options={}){
       const pair=state.data.pairs[state.selectedPair];
+      const historyStatus=document.getElementById('fundingHistoryStatus'),retry=document.getElementById('retryFundingHistory');
+      historyStatus.textContent=pair.historyError?'이력 조회 실패 — 다시 시도해 주세요.':pair.history&&!pair.historyLoaded?'선택한 종목의 이력을 불러오는 중…':'';
+      retry.hidden=!pair.historyError;retry.onclick=()=>{pair.historyError=null;render();};
+      if(pair.history&&!pair.historyLoaded&&!pair.historyLoading&&!pair.historyError){
+        pair.historyLoading=true;
+        fundingDataRepository.history(pair).catch(e=>{pair.historyError=e.message;}).finally(()=>{pair.historyLoading=false;if(state.data.pairs[state.selectedPair]===pair)render();});
+      }
       const windowSummary=pair.windows[state.selectedWindow];
       const rows=getFilteredRows(pair);
       const latest=getLatestForPair(state.selectedPair, pair);
@@ -671,7 +679,14 @@ import { state } from './state.js';
       renderChart(rows);
     }
 
-    async function refreshLiveAll(){
+    let liveRefreshPromise=null;
+    function refreshLiveAll(){
+      if(document.hidden)return Promise.resolve();
+      if(liveRefreshPromise)return liveRefreshPromise;
+      liveRefreshPromise=refreshLiveSelected().finally(()=>{liveRefreshPromise=null;});
+      return liveRefreshPromise;
+    }
+    async function refreshLiveSelected(){
       const selected = state.data.pairs[state.selectedPair];
       const pairKeys = selected
         ? getPairsForAsset(assetId(selected)).map(([pairKey]) => pairKey)
@@ -680,7 +695,8 @@ import { state } from './state.js';
         try {
           await fetchLiveLatest(pairKey, state.data.pairs[pairKey]);
         } catch (err) {
-          console.error(err);
+          const old=state.liveLatestByPair[pairKey];
+          if(old)state.liveLatestByPair[pairKey]={...old,available:false,stale:true};
         }
       }));
       render();
@@ -727,6 +743,7 @@ import { state } from './state.js';
       renderComparisons();
       render();
       await refreshLiveAll();
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveAll().catch(console.error);});
       state.liveRefreshTimer = setInterval(() => { refreshLiveAll().catch(console.error); }, LIVE_REFRESH_MS);
     }
-    init();
+    init().catch(()=>{const el=document.getElementById('updatedAt');el.textContent='자료를 불러오지 못했어. ';const retry=document.createElement('button');retry.textContent='다시 시도';retry.className='chip';retry.onclick=()=>location.reload();el.append(retry);});

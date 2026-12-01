@@ -1,0 +1,16 @@
+{
+  "name": "funding-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:db": "node tests/db/portfolio-reliability.mjs",
+    "release:check": "node scripts/portfolio-release.mjs --check",
+    "release:generate": "node scripts/portfolio-release.mjs",
+    "release:verify-live": "node scripts/portfolio-release.mjs --verify-live"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "prettier": "3.10.1"
+  }
+}

@@ -2,6 +2,8 @@ import argparse, json, time, urllib.error, urllib.parse, urllib.request, datetim
 from pathlib import Path
 
 from funding_dashboard.alerts import build_alerts
+from funding_dashboard.persistence import write_json
+from funding_dashboard.publication import publish_dashboard
 from funding_dashboard.metrics import build_asset_metrics, summarize
 
 
@@ -796,6 +798,9 @@ def main(asset_id=None):
                 pair_out["fundingIntervalHours"] = infer_funding_interval_hours(pair, full_rows)
                 pair_out["fundingPeriodsPerDay"] = 24 / pair_out["fundingIntervalHours"]
             pair_out["latest"] = fetch_latest(pair)
+            if pair_out["latest"].get("available") is False:
+                raise RuntimeError(pair_out["latest"].get("error") or "Latest quote unavailable")
+            pair_out["lastSuccessAt"] = data["updatedAt"]
             pair_out["rows"] = full_rows
             for label, days in WINDOWS.items():
                 min_ts = int(time.time() * 1000) - days * 24 * 3600 * 1000
@@ -823,8 +828,13 @@ def main(asset_id=None):
                 data["pairs"][key] = pair_out
 
     data["assetMetrics"] = build_asset_metrics(data, WINDOWS, COMPARISON_INTERVAL_HOURS)
-    DATA_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    ALERTS_PATH.write_text(json.dumps(build_alerts(data), ensure_ascii=False, indent=2) + "\n")
+    data["meta"]["status"] = "partial" if data["meta"]["partialFailure"] else "fresh"
+    data["meta"]["lastSuccessAt"] = previous.get("meta", {}).get("lastSuccessAt") if data["meta"]["partialFailure"] else data["updatedAt"]
+    write_json(DATA_PATH, data)
+    write_json(ALERTS_PATH, build_alerts(data))
+    publish_dashboard(data, DATA_PATH.parent)
+    if data["meta"]["partialFailure"]:
+        raise SystemExit(1)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
