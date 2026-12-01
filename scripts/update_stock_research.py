@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Public issuer filings only; never reads portfolio/customer data or AI credentials."""
-import concurrent.futures, datetime as dt, html, json, re, urllib.request
+import concurrent.futures, datetime as dt, html, json, os, re, urllib.request
+from urllib.parse import urlsplit
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 NOW=dt.datetime.now(dt.timezone.utc)
 MIN_YEAR=NOW.year-5
 HEADERS={'User-Agent':'Mozilla/5.0','Accept':'application/json,text/html,*/*'}
 def fetch(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers=HEADERS),timeout=25) as r:return r.read().decode('utf-8-sig')
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,headers=HEADERS),timeout=25) as r:return r.read().decode('utf-8-sig')
+    except Exception as exc:
+        raise RuntimeError(f'{url}: {exc}') from exc
 def links(body,base):
     from urllib.parse import urljoin
     return list(dict.fromkeys(urljoin(base,html.unescape(x)) for x in re.findall(r'href=[\"\']([^\"\']+)',body)))
@@ -38,23 +42,35 @@ def novo():
         seen.add(key);reports.append({'year':y,'quarter':q,'period':f'{y} Q{q}','url':u,'title':'Novo Nordisk 원주 기업 실적 발표','type':'IR presentation','filed':None})
     return {'source':source,'reports':reports}
 def hynix():
-    source='https://news.skhynix.com/en/?s=financial+results'
-    urls=[source]+[f'https://news.skhynix.com/en/page/{p}/?s=financial+results' for p in range(2,7)]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:pages=list(ex.map(fetch,urls))
+    # Public IR archive linked by the issuer homepage; search queries return 403.
+    source='https://news.skhynix.com/en/category/ir/'
+    first=fetch(source)
+    urls=[u for u in links(first,source) if re.fullmatch(re.escape(source)+r'page/[1-9]\d*/',u)]
+    if len(urls)>20:raise ValueError('SK hynix IR pagination exceeds safety limit')
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:pages=[first]+list(ex.map(fetch,urls))
     reports={}
     for body in pages:
         for u in links(body,source):
             # Discover actual announcement links, never fabricate per-quarter URLs.
+            parsed=urlsplit(u)
+            if (parsed.scheme!='https' or parsed.netloc!='news.skhynix.com'
+                    or not re.fullmatch(r'/en/[^/]+/',parsed.path)
+                    or parsed.query or parsed.fragment):continue
+            if not re.search(r'financial-results|business-results|quarter.*results',parsed.path,re.I):continue
             m=re.search(r'(?:announces|reports).*?([1-4])q(2[0-9])',u,re.I)
             fy=re.search(r'(?:announces|reports).*?fy(2[0-9])',u,re.I)
             compact=re.search(r'/q([1-4])-(20\d{2})-business-results',u,re.I)
             long=re.search(r'(first|second|third|fourth)-quarter-(20\d{2})',u,re.I)
             annual=re.search(r'fiscal-year-(20\d{2})',u,re.I)
+            year_first=re.search(r'/(20\d{2})-(first|second|third|fourth)-quarter-',u,re.I)
+            annual_fourth=re.search(r'reports-(20\d{2})-and-fourth-quarter-',u,re.I)
             if compact:y,q=int(compact[2]),int(compact[1])
             elif m:y,q=2000+int(m[2]),int(m[1])
             elif fy:y,q=2000+int(fy[1]),4
             elif long:y,q=int(long[2]),['first','second','third','fourth'].index(long[1].lower())+1
             elif annual:y,q=int(annual[1]),4
+            elif year_first:y,q=int(year_first[1]),['first','second','third','fourth'].index(year_first[2].lower())+1
+            elif annual_fourth:y,q=int(annual_fourth[1]),4
             else:continue
             if y<MIN_YEAR:continue
             reports[(y,q)]={'year':y,'quarter':q,'period':f'{y} Q{q}','url':u,'title':'SK하이닉스 실적 발표'+(' · 연간 포함' if q==4 else ''),'type':'IR release','filed':None}
@@ -87,16 +103,30 @@ def sec(cik):
         for end,r in chosen.items():reports[end]['metrics'].append({'label':label,'value':r['val'],'unit':r['unit'],'filed':r['filed']})
     return {'source':source,'reports':list(reports.values())}
 TASKS={'stock-005930':samsung,'stock-000660':hynix,'stock-novo-nordisk':novo,'stock-googl':lambda:sec('1652044'),'stock-amzn':lambda:sec('1018724'),'stock-nke':lambda:sec('320187')}
-def main():
-    out=ROOT/'data/stock-research';out.mkdir(parents=True,exist_ok=True);fail=[]
-    for key,task in TASKS.items():
+def main(out=None,tasks=None):
+    out=Path(out) if out is not None else ROOT/'data/stock-research'
+    out.mkdir(parents=True,exist_ok=True);fail=[];success=[]
+    for key,task in (TASKS if tasks is None else tasks).items():
         try:
             data=task();data['reports'].sort(key=lambda r:r['period'],reverse=True)
             if not data['reports']:raise ValueError('No reports found')
             data.update(schemaVersion=1,updatedAt=NOW.isoformat(),fromYear=MIN_YEAR)
-            (out/f'{key}.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+            # Validate/serialize before touching the last good snapshot; replace atomically.
+            encoded=json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+'\n'
+            path=out/f'{key}.json';temp=path.with_suffix('.json.tmp')
+            try:
+                temp.write_text(encoded)
+                temp.replace(path)
+            finally:
+                if temp.exists():temp.unlink()
+            success.append(key)
             print(key,len(data['reports']),min(r['year'] for r in data['reports']))
         except Exception as e:
-            print(key,'FAILED',str(e));fail.append(key)
+            print(key,'FAILED',str(e));fail.append((key,str(e)))
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
+            summary.write('## Public filing collection\n\n')
+            summary.write(f'Collected {len(success)} issuer(s); failed {len(fail)}. Successful snapshots can publish; failed issuers retain their last good snapshot.\n\n')
+            for key,error in fail:summary.write(f'- {key}: {error}\n')
     if fail:raise SystemExit(1)
 if __name__=='__main__':main()

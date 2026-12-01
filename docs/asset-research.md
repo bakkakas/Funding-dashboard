@@ -62,8 +62,13 @@ to Q4. Later restatement facts display their own filing dates. IR-only archive r
 open the original presentation/release instead of inventing parsed historic values.
 Missing announcements are omitted, so the list is not guaranteed exhaustive.
 
-The scheduled workflow refreshes on weekday mornings KST. An upstream failure stops
-publication; previous published data remains available with its last-check date.
+The scheduled workflow refreshes on weekday mornings KST. Each issuer snapshot is
+written atomically only after successful collection. Failed issuers retain their
+previous data and last-check date; successful issuers still publish. After publication,
+the workflow remains failed if any issuer failed, so monitoring cannot mistake a
+partial refresh for complete success. Logs include the failed source URL.
+SK hynix uses the official newsroom IR category and its linked pagination, not the
+search endpoint. Only direct announcement articles qualify, never category/tag pages.
 Add an archive to the catalogue's `archiveAvailable` mapping when adding its file.
 
 ## Verification
