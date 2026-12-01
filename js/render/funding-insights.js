@@ -41,7 +41,7 @@ export function renderCurrentFundingInsights({ stats, latest, feeTone, periodCom
   const shortSorted=stats.slice().sort((a,b)=>b.fee-a.fee);
   const mark=Number(latest.markPrice);
   const index=Number(latest.indexPrice);
-  const gap = Number.isFinite(mark) && Number.isFinite(index) && index !== 0 ? (mark - index) / index : null;
+  const gap = latest.available!==false && Number.isFinite(mark) && Number.isFinite(index) && index !== 0 ? (mark - index) / index : null;
   const gapEl=document.getElementById('markIndexGap');
   gapEl.textContent=gap == null ? '-' : fmtSignedPct(gap);
   gapEl.className='detail-value ' + feeTone(gap);
@@ -86,6 +86,12 @@ export function renderSelectedPairFundingMetrics({ windowSummary, periodFee, per
   document.getElementById('avgFunding').textContent=periodFee == null ? '-' : fmtSignedPct(periodFee);
   document.getElementById('avgFunding').className='asset-metric-value '+periodFeeTone;
 
+  if(windowSummary.count===0){
+    for(const id of ['annualized','sumFunding','interpretation','latestFunding'])document.getElementById(id).textContent='-';
+    document.getElementById('sumFundingMeta').textContent='';
+    document.getElementById('coreTitle').textContent='-';
+    return;
+  }
   const displayedAnnualized = windowSummary.annualizedPct;
   const annual=document.getElementById('annualized');
   annual.textContent=fmtAnnual(displayedAnnualized);

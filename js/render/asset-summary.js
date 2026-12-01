@@ -20,8 +20,8 @@ export function renderAssetSummary(selected, deps){
   document.getElementById('assetLogoMark').textContent=symbol.slice(0,2).toUpperCase();
   document.getElementById('assetHeaderSymbol').textContent=deps.displaySymbol(selected);
   document.getElementById('assetHeaderName').textContent=deps.assetName(selected);
-  document.getElementById('assetHeaderPrice').textContent=latest.markPrice == null ? '-' : fmtNumber(latest.markPrice);
-  document.getElementById('assetHeaderPriceMeta').textContent=latest.markPrice == null
+  document.getElementById('assetHeaderPrice').textContent=latest.available===false || latest.markPrice == null ? '-' : fmtNumber(latest.markPrice);
+  document.getElementById('assetHeaderPriceMeta').textContent=latest.available===false ? t('fetchFailed') : latest.markPrice == null
     ? '-'
     : `${pairForPrice.exchange} ${t('mark')}`;
 }

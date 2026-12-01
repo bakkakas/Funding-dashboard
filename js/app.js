@@ -30,15 +30,15 @@ import {
   intervalHoursFor,
   periodComparisonStats as buildPeriodComparisonStats,
   periodFundingFee,
-} from './metrics.js?v=10';
-import { renderAssetSummary as renderAssetSummaryView } from './render/asset-summary.js';
+} from './metrics.js?v=11';
+import { renderAssetSummary as renderAssetSummaryView } from './render/asset-summary.js?v=2';
 import { renderChart, renderPriceChart } from './render/charts.js?v=3';
 import { renderComparisons as renderComparisonsView, renderExchangeTabs as renderExchangeTabsView } from './render/comparisons.js?v=4';
 import {
   renderCurrentFundingInsights,
   renderPeriodFundingInsights,
   renderSelectedPairFundingMetrics,
-} from './render/funding-insights.js?v=8';
+} from './render/funding-insights.js?v=9';
 import { renderHistoryRows, renderPaymentCounts } from './render/history.js?v=2';
 import {
   fmtFx,
@@ -586,7 +586,7 @@ import { state } from './state.js';
     }
 
     function getLatestForPair(pairKey, pair){
-      return state.liveLatestByPair[pairKey] || pair.latest || {};
+      return state.liveLatestByPair[pairKey] || {...(pair.latest || {}), available:pair.available!==false && pair.latest?.available!==false};
     }
 
     function getComparisonStats(){
@@ -672,7 +672,7 @@ import { state } from './state.js';
         periodFeeTone,
         directionTitle:selectedFundingDirectionTitle(periodFeeTone, feeDirection(periodFee)),
       });
-      startCountdown(latest.nextFundingTime);
+      startCountdown(latest.available===false ? null : latest.nextFundingTime);
 
       renderHistoryRows(rows);
       renderPriceChart(rows);
@@ -696,7 +696,7 @@ import { state } from './state.js';
           await fetchLiveLatest(pairKey, state.data.pairs[pairKey]);
         } catch (err) {
           const old=state.liveLatestByPair[pairKey];
-          if(old)state.liveLatestByPair[pairKey]={...old,available:false,stale:true};
+          state.liveLatestByPair[pairKey]={...(old || state.data.pairs[pairKey].latest),available:false,stale:true};
         }
       }));
       render();
