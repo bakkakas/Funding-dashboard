@@ -75,3 +75,20 @@ test('150000 total minus 144000 tether produces 6000 cash, all cash allocation',
  const result=await valuePortfolio({assets:sample,platformBalances:{Bybit:b},fx:1400,quote:()=>1});
  assert.equal(result.class_values.cash,210000000);assert.equal(result.class_values.stable,210000000);assert.equal(result.class_values.crypto,0);
 });
+
+test('USDT custom stock or commodity allocation overrides auto Cash without changing totals',async()=>{
+ for(const allocation_class of ['stock','commodity']){
+  const sample=[{id:'usdt',nickname:'Wallet',asset_class:'crypto',allocation_class,quote_symbol:'FIXED:USD',quantity:750,currency:'USD'}];
+  const result=await valuePortfolio({assets:sample,platformBalances:{Wallet:{...auto,amount:1000}},fx:1000,quote:()=>1});
+  assert.equal(result.total_value_krw,1000000);
+  assert.equal(result.class_values[allocation_class],750000);
+  assert.equal(result.class_values.cash,250000);
+  assert.equal(result.class_values.stable,250000);
+ }
+});
+test('default USDT crypto allocation still counts as Cash in auto balance',async()=>{
+ const sample=[{id:'usdt',nickname:'Wallet',asset_class:'crypto',allocation_class:'crypto',quote_symbol:'FIXED:USD',quantity:750,currency:'USD'}];
+ const result=await valuePortfolio({assets:sample,platformBalances:{Wallet:{...auto,amount:1000}},fx:1000,quote:()=>1});
+ assert.equal(result.class_values.cash,1000000);
+ assert.equal(result.class_values.crypto,0);
+});

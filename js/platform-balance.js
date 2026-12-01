@@ -12,7 +12,12 @@ export function activeBalances(assets, balances = {}) {
   });
 }
 const stableQuotes = new Set(['FIXED:USD','CG:tether','CG:usd-coin','CG:ethena-usde','CG:dai']);
-export const isCash = a => allocationClass(a)==='cash' || stableQuotes.has(a.quote_symbol);
+// A custom allocation (e.g. USDT collateral classified as stock) wins over identity.
+export const isCash = a => {
+  const category=allocationClass(a);
+  if(category!==a.asset_class)return category==='cash';
+  return category==='cash' || stableQuotes.has(a.quote_symbol);
+};
 export function platformDetailInputs({assets=[],cryptoEntries=[],cryptoTotalSource='assets'},name) {
   return {
     assets:assets.filter(a=>balanceName(a)===name && !(cryptoTotalSource==='details'&&a.asset_class==='crypto')),
