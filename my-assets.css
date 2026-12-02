@@ -155,3 +155,10 @@
 
 /* Keep long account/FX labels inside the mobile viewport. Tables retain their own scroll. */
 @media(max-width:600px){.header-side,.header-market-row,.header-actions{max-width:100%;min-width:0}.fx-ticker{white-space:normal;overflow-wrap:anywhere}.header-actions #loginButton{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+
+.portfolio-undo {margin-bottom:16px;padding:14px 18px;min-width:0;}
+.portfolio-undo summary {cursor:pointer;font-weight:600;}
+.portfolio-undo-list {list-style:none;padding:0;margin:10px 0 0;max-height:320px;overflow:auto;}
+.portfolio-undo-list li {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border);}
+.portfolio-undo-list span {overflow-wrap:anywhere;min-width:0;}
+.portfolio-undo-list button {flex-shrink:0;}

@@ -168,7 +168,8 @@ export const COPY = {
     mixedCash: "원화 + USD",
     duplicateNickname:
       "이 플랫폼에 같은 자산이 이미 있어. 해당 항목의 수정 버튼을 이용해.",
-    deleteConfirm: "이 자산을 삭제할까?",
+    deleteConfirm:
+      "이 자산을 삭제할까? 30일 이내에 최근 삭제에서 되돌릴 수 있어.",
     historyEmpty: "스냅샷이 쌓이면 변화가 표시돼.",
     cryptoPortfolio: "코인 포트폴리오",
     cryptoPortfolioNote: "거래소·지갑별 보유 코인을 따로 기록해.",
@@ -187,7 +188,8 @@ export const COPY = {
     cryptoEditHelp: "거래소·지갑과 수량을 수정할 수 있어.",
     invalidCryptoEntry: "거래소·지갑, 코인, 0보다 큰 수량을 입력해.",
     duplicateCryptoEntry: "같은 거래소·지갑에 이미 등록된 코인이야.",
-    deleteCryptoConfirm: "이 코인 항목을 삭제할까?",
+    deleteCryptoConfirm:
+      "이 코인 항목을 삭제할까? 30일 이내에 최근 삭제에서 되돌릴 수 있어.",
     emptyCrypto: "등록된 세부 코인 포트폴리오가 없어.",
     detailSourceEmpty: "코인을 먼저 하나 이상 추가해.",
     detailSourceActive: "세부 포트폴리오 합계를 총자산에 반영 중",
@@ -306,7 +308,8 @@ export const COPY = {
     mixedCash: "KRW + USD",
     duplicateNickname:
       "This asset already exists on that platform. Edit the existing holding.",
-    deleteConfirm: "Delete this asset?",
+    deleteConfirm:
+      "Delete this asset? Restore it from Recently deleted within 30 days.",
     historyEmpty: "Portfolio changes will appear after snapshots accumulate.",
     cryptoPortfolio: "Crypto portfolio",
     cryptoPortfolioNote: "Track coins separately by exchange or wallet.",
@@ -327,7 +330,8 @@ export const COPY = {
       "Enter a location, select a coin, and use a quantity greater than zero.",
     duplicateCryptoEntry:
       "That coin already exists at the same exchange or wallet.",
-    deleteCryptoConfirm: "Delete this coin entry?",
+    deleteCryptoConfirm:
+      "Delete this coin entry? Restore it from Recently deleted within 30 days.",
     emptyCrypto: "No detailed crypto portfolio entries yet.",
     detailSourceEmpty: "Add at least one coin first.",
     detailSourceActive: "Detailed portfolio total is included in total assets",
@@ -370,7 +374,7 @@ Object.assign(COPY.ko, {
   platformRenameHelp:
     "이 박스의 모든 보유 자산에 새 이름을 적용해. 금액과 수량은 바뀌지 않아.",
   platformDeleteHelp:
-    "박스와 안의 보유 자산을 함께 삭제해. 필터로 숨긴 자산도 포함돼. 과거 스냅샷과 별도 코인 포트폴리오는 삭제하지 않아.",
+    "박스와 안의 보유 자산을 함께 삭제해. 필터로 숨긴 자산도 포함돼. 과거 스냅샷과 별도 코인 포트폴리오는 삭제하지 않아. 30일 이내에 최근 삭제에서 되돌릴 수 있어.",
   platformDeleteConfirm: "박스와 보유 자산 삭제",
   platformNameInvalid: "이름을 1~40자로 입력해.",
   platformNameExists: "이미 있는 플랫폼 이름이야. 다른 이름을 입력해.",
@@ -386,7 +390,7 @@ Object.assign(COPY.en, {
   platformRenameHelp:
     "Rename every holding in this platform. Values and quantities stay unchanged.",
   platformDeleteHelp:
-    "Delete this platform and all its holdings, including holdings hidden by filters. Past snapshots and the separate crypto portfolio remain unchanged.",
+    "Delete this platform and all its holdings, including holdings hidden by filters. Past snapshots and the separate crypto portfolio remain unchanged. Restore within 30 days from Recently deleted.",
   platformDeleteConfirm: "Delete platform and holdings",
   platformNameInvalid: "Enter a name of 1–40 characters.",
   platformNameExists: "That platform already exists. Choose another name.",
