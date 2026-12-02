@@ -60,14 +60,26 @@ export function createPortfolioRepository(db) {
     async remove(table, user, original) {
       if (!original?.id || !original?.updated_at) throw Error(conflictMessage);
       return requireResult(
-        await db
-          .from(table)
-          .delete()
-          .eq("id", original.id)
-          .eq("user_id", user)
-          .eq("updated_at", original.updated_at)
-          .select()
-          .single(),
+        await db.rpc("delete_portfolio_entry", {
+          p_user: user,
+          p_table: table,
+          p_id: original.id,
+          p_updated_at: original.updated_at,
+        }),
+      );
+    },
+    async deletions(user) {
+      return requireResult(
+        await db.rpc("list_portfolio_deletions", { p_user: user }),
+      );
+    },
+    async restore(user, id, revision) {
+      return requireResult(
+        await db.rpc("restore_portfolio_deletion", {
+          p_user: user,
+          p_id: id,
+          p_revision: revision,
+        }),
       );
     },
     async insert(table, user, patch) {

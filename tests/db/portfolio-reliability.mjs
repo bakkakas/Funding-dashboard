@@ -61,5 +61,81 @@ try{
  await db.query('update portfolio_snapshot_runs set holdings_revision=$2 where user_id=$1',[a,revisionNow]);
  await finish();assert.equal(Number((await db.query('select total_value_krw from portfolio_snapshots where user_id=$1',[a])).rows[0].total_value_krw),123);checks++;
  await assert.rejects(finish(),/Stale run/);checks++;
+
+ // Durable deletion Undo: real PostgreSQL transactions, policies and triggers.
+ await db.exec(read('202612020001_portfolio_delete_undo.sql'));
+ await db.exec(`set role authenticated;set request.jwt.claim.sub='${a}';`);
+ const restoredState=await state(a);
+ const undoList=async user=>(await db.query('select list_portfolio_deletions($1) d',[user])).rows[0].d;
+ const restore=async (id,rev,user=a)=>db.query('select restore_portfolio_deletion($1,$2,$3)',[user,id,rev??(await state(user)).revision]);
+ const deletePlatform=async()=>{const s=await state(a);return db.query('select manage_portfolio_platform_v2($1,$2,$3,$4,true,$5)',[a,s.revision,'Again','',s.assets.filter(x=>x.platform_id===pid).map(x=>x.id)]);};
+ await deletePlatform();
+ let deleted=await state(a),journal=(await undoList(a))[0];
+ assert.equal(deleted.assets.length,0);assert.equal(deleted.cryptoEntries.length,1);assert.equal(deleted.platformBalances.Again,undefined);assert.equal(journal.kind,'platform');checks++;
+ await assert.rejects(db.query('delete from portfolio_deletions'),/permission denied/);checks++;
+ await db.exec(`set request.jwt.claim.sub='${b}';`);
+ assert.equal((await undoList(b)).length,0);assert.equal((await db.query('select count(*)::int n from portfolio_deletions')).rows[0].n,0);checks++;
+ await assert.rejects(undoList(a),/Account changed/);checks++;
+ await assert.rejects(restore(journal.id,deleted.revision,b),/보유|찾을/);checks++;
+ await db.exec(`set request.jwt.claim.sub='${a}';`);
+ await assert.rejects(restore(journal.id,restoredState.revision),/보유/);checks++;
+ await restore(journal.id);
+ const roundtrip=await state(a),strip=x=>x.map(({updated_at,...r})=>r);
+ assert.deepEqual(strip(roundtrip.assets),strip(restoredState.assets));assert.deepEqual(roundtrip.platformBalances,restoredState.platformBalances);assert.deepEqual(roundtrip.cryptoEntries,restoredState.cryptoEntries);checks++;
+ assert.notEqual(roundtrip.assets[0].updated_at,restoredState.assets[0].updated_at);checks++;
+ await assert.rejects(restore(journal.id),/이미 복구/);checks++;
+ assert.equal((await undoList(a)).length,0);checks++;
+ // Single last holding deletion also recovers the automatically removed manual balance.
+ const original=roundtrip.assets[0];
+ await assert.rejects(db.query('select delete_portfolio_entry($1,$2,$3,$4)',[a,'portfolio_assets',original.id,restoredState.assets[0].updated_at]),/다른 창/);checks++;
+ const remove=async(table,row)=>(await db.query('select delete_portfolio_entry($1,$2,$3,$4) id',[a,table,row.id,row.updated_at])).rows[0].id;
+ const single=await remove('portfolio_assets',original);
+ assert.equal((await state(a)).platformBalances.Again,undefined);checks++;
+ await restore(single);assert.deepEqual((await state(a)).platformBalances,roundtrip.platformBalances);checks++;
+ const coin=(await state(a)).cryptoEntries[0],coinDeletion=await remove('crypto_portfolio_entries',coin);
+ assert.equal((await state(a)).cryptoEntries.length,0);checks++;
+ await restore(coinDeletion);assert.deepEqual(strip((await state(a)).cryptoEntries),strip([coin]));checks++;
+ // Never overwrite a newly created holding or a new manual platform balance.
+ await deletePlatform();journal=(await undoList(a))[0];
+ await db.query("insert into portfolio_assets(user_id,nickname,symbol,name,asset_class,quantity) values($1,'Again','NEW','new','stock',3)",[a]);
+ await assert.rejects(restore(journal.id),/새 자산/);checks++;
+ const newrow=(await state(a)).assets[0];await remove('portfolio_assets',newrow);
+ let now=await state(a);
+ await db.exec('reset role');
+ await db.query('update portfolio_settings set platform_balances=$2 where user_id=$1',[a,JSON.stringify({Again:{...balance,amount:999}})]);
+ await db.exec(`set role authenticated;set request.jwt.claim.sub='${a}';`);
+ await assert.rejects(restore(journal.id),/잔액이 변경/);checks++;
+ assert.equal((await state(a)).platformBalances.Again.amount,999);assert.equal((await state(a)).assets.length,0);checks++;
+ // Expiry cannot be bypassed by a direct RPC call; callers cannot tamper with the journal.
+ await db.exec('reset role');await db.query("update portfolio_deletions set expires_at=now()-interval '1 second' where id=$1",[journal.id]);
+ await db.exec(`set role authenticated;set request.jwt.claim.sub='${a}';`);
+ await assert.rejects(restore(journal.id),/30일/);checks++;
+ await assert.rejects(db.query('update portfolio_deletions set restored_at=null'),/permission denied/);checks++;
+ assert.equal((await undoList(a)).some(x=>x.id===journal.id),false);checks++;
+ await db.exec(`set request.jwt.claim.sub='${b}';`);assert.equal((await state(b)).assets.length,1);checks++;
+ await db.exec('reset role;set role anon');
+ await assert.rejects(db.query('select list_portfolio_deletions($1)',[a]),/permission denied/);checks++;
+ await assert.rejects(db.query('select restore_portfolio_deletion($1,$2,$3)',[a,journal.id,'x']),/permission denied/);checks++;
+ await assert.rejects(db.query('select delete_portfolio_entry($1,$2,$3,$4)',[a,'portfolio_assets',original.id,original.updated_at]),/permission denied/);checks++;
+
+ // A multi-holding platform restores atomically and does not change a different platform.
+ await db.exec('reset role');
+ const c='00000000-0000-0000-0000-000000000003';await db.query('insert into auth.users values($1)',[c]);
+ await db.exec(`set role authenticated;set request.jwt.claim.sub='${c}';`);
+ for(const [platform,symbol,quantity] of [['Batch','ONE',2],['Batch','TWO',3],['Unrelated','THREE',7]])
+  await db.query("insert into portfolio_assets(user_id,nickname,symbol,name,asset_class,quantity) values($1,$2,$3,$3,'stock',$4)",[c,platform,symbol,quantity]);
+ const batchBefore=await state(c),batch=batchBefore.assets.filter(x=>x.nickname==='Batch');
+ await db.query('select manage_portfolio_platform_v2($1,$2,$3,$4,true,$5)',[c,batchBefore.revision,'Batch','',batch.map(x=>x.id)]);
+ const batchLog=(await undoList(c))[0];assert.equal(batchLog.item_count,2);checks++;
+ const other=(await state(c)).assets;assert.equal(other.length,1);assert.equal(other[0].nickname,'Unrelated');checks++;
+ await restore(batchLog.id,undefined,c);
+ assert.deepEqual(strip((await state(c)).assets),strip(batchBefore.assets));checks++;
+ assert.deepEqual((await state(c)).assets.find(x=>x.nickname==='Unrelated'),other[0]);checks++;
+ // Restoring a reused ID fails atomically; no partial restore or archive consumption.
+ const deletedId=await db.query('select delete_portfolio_entry($1,$2,$3,$4) id',[c,'portfolio_assets',batch[0].id,(await state(c)).assets.find(x=>x.id===batch[0].id).updated_at]);
+ const restoreId=deletedId.rows[0].id;
+ await db.query("insert into portfolio_assets(id,user_id,nickname,symbol,name,asset_class,quantity) values($1,$2,'Batch','NEW','new','stock',99)",[batch[0].id,c]);
+ await assert.rejects(restore(restoreId,undefined,c),/중복/);checks++;
+ assert.equal((await state(c)).assets.find(x=>x.id===batch[0].id).quantity,99);assert.ok((await undoList(c)).some(x=>x.id===restoreId));checks++;
  console.log(`Portfolio DB: ${checks} assertions passed (isolated PostgreSQL; no production writes)`);
-}finally{await db.close();}
+}catch(e){console.error(e.message,e.query||'');process.exitCode=1;}finally{await db.close();}

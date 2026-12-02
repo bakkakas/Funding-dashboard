@@ -1,11 +1,12 @@
+import { createPortfolioUndo } from "./portfolio-undo.js?v=1";
 import {
   CLASS_LABELS,
   COLORS,
   CATALOG,
   COPY,
-} from "./portfolio-presentation.js?v=1";
+} from "./portfolio-presentation.js?v=2";
 import { createPortfolioController } from "./portfolio-controller.js?v=1";
-import { createPortfolioRepository } from "./portfolio-repository.js?v=1";
+import { createPortfolioRepository } from "./portfolio-repository.js?v=2";
 import { createPortfolioMarket } from "./portfolio-market-data.js?v=1";
 import { budgetQuantity } from "./budget-quantity.js?v=1";
 import {
@@ -52,6 +53,7 @@ function researchName(a, label) {
     : label;
 }
 
+let undo = null;
 let snapshotSaveError = "",
   historyReadError = "",
   fxValid = false;
@@ -101,6 +103,7 @@ const controller = createPortfolioController({
     loadSnapshotStatus();
   },
   onReset: () => {
+    undo?.reset();
     assets = [];
     cryptoEntries = [];
     platformBalances = {};
@@ -221,11 +224,20 @@ const status = (id, msg, error = false) => {
 };
 
 async function init() {
+  undo = createPortfolioUndo({
+    root: $("portfolioUndo"),
+    repository,
+    scope: controller.scope,
+    getRevision: () => controller.state?.revision,
+    onRestore: loadPortfolio,
+    getLang: () => lang,
+  });
   bind();
   headerWidgets = setupHeaderWidgets({
     onLanguageChange: (next) => {
       lang = next;
       applyPageTranslations(COPY, lang);
+      undo?.render();
       renderSession();
       if (session) {
         render();
@@ -390,7 +402,7 @@ function renderSession() {
 }
 async function loadPortfolio() {
   if (session) $("totalMeta").textContent = c("refreshing");
-  return controller.reload();
+  return Promise.all([controller.reload(), undo?.load()]);
 }
 async function refresh() {
   return loadPortfolio();
