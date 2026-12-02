@@ -33,6 +33,11 @@ import { CRYPTO_RESEARCH } from "./crypto-research-map.js?v=2";
 import { authClient as db, signInWithGoogle } from "./auth.js?v=1";
 import { setupHeaderWidgets } from "./header-widgets.js?v=3";
 import { sortAssetsByValue } from "./portfolio-sort.js?v=1";
+import {
+  movePlatform,
+  normalizePlatformOrder,
+  orderPlatformGroups,
+} from "./platform-order.js?v=1";
 import { applyPageTranslations } from "./page-i18n.js?v=1";
 import {
   buildMonthlyPortfolioHistory,
@@ -154,6 +159,7 @@ let cryptoEntries = [],
 let platformAction = null,
   platformSaving = false,
   platformBalances = {},
+  platformOrder = [],
   balanceEditing = null,
   balanceSaving = false;
 let cryptoSaving = false,
@@ -251,6 +257,7 @@ async function init() {
   });
   const accept = (next) => {
     session = next;
+    platformOrder = loadPlatformOrder(next?.user?.id);
     const changed = controller.setUser(next?.user?.id || null);
     renderSession();
     if (changed && session) queueMicrotask(loadPortfolio);
@@ -262,6 +269,25 @@ async function init() {
   });
   const { data } = await db.auth.getSession();
   if (!authSeen) accept(data.session);
+}
+function platformOrderKey(userId) {
+  return userId ? `fundingDashboardPlatformOrder:${userId}` : "";
+}
+function loadPlatformOrder(userId) {
+  const key = platformOrderKey(userId);
+  if (!key) return [];
+  try {
+    return normalizePlatformOrder(
+      JSON.parse(localStorage.getItem(key) || "[]"),
+    );
+  } catch {
+    return [];
+  }
+}
+function savePlatformOrder(order) {
+  platformOrder = normalizePlatformOrder(order);
+  const key = platformOrderKey(session?.user?.id);
+  if (key) localStorage.setItem(key, JSON.stringify(platformOrder));
 }
 function bind() {
   $("loginButton").onclick = () => modal("portfolioAuthModal", true);
@@ -747,7 +773,8 @@ async function setCryptoTotalSource(source) {
   }
 }
 function renderAssets() {
-  const platformWeights = new Map();
+  const platformWeights = new Map(),
+    platformWeightValues = new Map();
   try {
     const effective = effectiveHoldings(),
       valueInputs = {
@@ -771,6 +798,7 @@ function renderAssets() {
         name,
         `${(total > 0 ? (value / total) * 100 : 0).toFixed(0)}%`,
       );
+      platformWeightValues.set(name, total > 0 ? value / total : 0);
     }
   } catch {
     /* Unknown portfolio value must not be presented as a zero weight. */
@@ -845,7 +873,16 @@ function renderAssets() {
           cryptoTotalSource,
         ).value;
   };
-  const groups = groupPlatformAssets(list);
+  const completePlatformOrder = orderPlatformGroups(
+    groupPlatformAssets(assets),
+    platformWeightValues,
+    platformOrder,
+  ).map((group) => group.name);
+  let groups = orderPlatformGroups(
+    groupPlatformAssets(list),
+    platformWeightValues,
+    valueSort ? [] : platformOrder,
+  );
   if (valueSort)
     groups.sort(
       (a, b) =>
@@ -917,11 +954,12 @@ function renderAssets() {
             "weight",
             "excludeTotal",
           ];
-          return `<section class="platform-card" data-platform-index="${index}"><header class="platform-head"><div><h4>${escapeHtml(group.name || c("unassigned"))} <span class="platform-weight">${platformWeights.get(group.name) ?? "—"}</span></h4><div class="platform-values"><label class="platform-currency">Currency <select aria-label="플랫폼 통화" data-platform-currency="${index}">${["USD", "KRW"].map((cur) => `<option value="${cur}" ${cur === (b?.currency || (platformUsdTotals(all, (a) => prices[a.id] ?? 0) ? "USD" : "KRW")) ? "selected" : ""}>${cur}</option>`).join("")}</select></label><span>${auto ? "보유 평가액 (총잔액)" : manual ? (lang === "en" ? "Manual balance" : "수동 잔액") : c("platformValue")} <strong>${won.format(totals.value)}${usdTotals ? usdText(usdTotals.value) : ""}</strong></span>${auto ? `<span class="platform-cash-balance">잔액 · Cash(Stable) <strong>${autoInfo.error ? "계산 보류" : b.currency === "USD" ? `USD ${usdDisplay(autoInfo.cash / fx)}` : `KRW ${Math.round(autoInfo.cash).toLocaleString("en-US")}`}</strong></span>` : ""}${totals.included !== totals.value ? `<span>${c("platformIncluded")} <strong>${won.format(totals.included)}${usdTotals ? usdText(usdTotals.included) : ""}</strong></span>` : ""}</div>${auto ? (autoInfo.error ? `<p class="platform-help">${escapeHtml(autoInfo.error)}</p>` : "") : manual ? `<p class="platform-help">${classLabel(b.asset_class)} · ${lang === "en" ? "Detail sum (reference)" : "하위 자산 합계 (참고용)"} ${won.format(detailTotals.value)}<br>${lang === "en" ? "Manual balance replaces detail values, Stable amounts and exclusions. Matching coin-wallet details are not added again." : "아래 내역의 평가액·Stable·총액 제외 대신 수동 설정을 반영해. 같은 이름의 코인 포트폴리오도 중복 합산하지 않아."}</p>` : ""}<label class="platform-balance-toggle"><input type="checkbox" data-balance-toggle="${index}" ${manual ? "checked" : ""}> ${lang === "en" ? "Use manual balance" : "수동 잔액 사용"}</label></div><div class="section-actions platform-actions"><button class="chip" data-balance-edit="${index}">${lang === "en" ? "Edit balance" : "잔액 수정"}</button><button class="chip" data-platform-rename="${index}">${c("renamePlatform")}</button><button class="chip platform-danger" data-platform-delete="${index}">${c("deletePlatform")}</button><button class="chip" data-platform-add="${index}">${c("addAsset")}</button></div></header><div class="table-wrap"><table><thead><tr>${heads.map((key) => `<th>${["valuation", "currentPrice", "quantity"].includes(key) ? `<button class="table-sort" data-detail-sort="${index}" data-sort-key="${key}">${c(key)} ${order?.key === key ? (order.dir === "asc" ? "↑" : "↓") : "↕"}</button>` : key === "weight" && auto ? "플랫폼 내 비중" : c(key)}</th>`).join("")}<th></th></tr></thead><tbody>${auto ? `<tr class="asset-row-cash auto-cash-row"><td><strong>Cash (Stable)</strong></td><td><span class="pill">Cash</span></td><td>—</td><td>—</td><td class="asset-value">${autoInfo.error ? "계산 보류" : won.format(autoInfo.cash) + (b.currency === "USD" ? usdText(autoInfo.cash / fx) : "")}</td><td class="asset-weight">${autoInfo.error ? "—" : `${(autoInfo.total ? (autoInfo.cash / autoInfo.total) * 100 : 0).toFixed(2)}%`}</td><td colspan="2">${autoInfo.error ? escapeHtml(autoInfo.error) : ""}</td></tr>` : ""}${sortedDetails.map((a) => row(a, auto, autoInfo)).join("")}</tbody></table></div></section>`;
+          return `<section class="platform-card" data-platform-index="${index}" data-platform-name="${escapeHtml(group.name)}"><header class="platform-head"><div><h4><button class="platform-drag-handle" type="button" data-platform-drag="${escapeHtml(group.name)}" aria-label="${escapeHtml(group.name)} ${lang === "en" ? "drag to reorder" : "순서 변경"}" title="${lang === "en" ? "Drag to reorder (arrow keys also work)" : "드래그로 순서 변경 (방향키도 가능)"}">⠿</button>${escapeHtml(group.name || c("unassigned"))} <span class="platform-weight">${platformWeights.get(group.name) ?? "—"}</span></h4><div class="platform-values"><label class="platform-currency">Currency <select aria-label="플랫폼 통화" data-platform-currency="${index}">${["USD", "KRW"].map((cur) => `<option value="${cur}" ${cur === (b?.currency || (platformUsdTotals(all, (a) => prices[a.id] ?? 0) ? "USD" : "KRW")) ? "selected" : ""}>${cur}</option>`).join("")}</select></label><span>${auto ? "보유 평가액 (총잔액)" : manual ? (lang === "en" ? "Manual balance" : "수동 잔액") : c("platformValue")} <strong>${won.format(totals.value)}${usdTotals ? usdText(usdTotals.value) : ""}</strong></span>${auto ? `<span class="platform-cash-balance">잔액 · Cash(Stable) <strong>${autoInfo.error ? "계산 보류" : b.currency === "USD" ? `USD ${usdDisplay(autoInfo.cash / fx)}` : `KRW ${Math.round(autoInfo.cash).toLocaleString("en-US")}`}</strong></span>` : ""}${totals.included !== totals.value ? `<span>${c("platformIncluded")} <strong>${won.format(totals.included)}${usdTotals ? usdText(usdTotals.included) : ""}</strong></span>` : ""}</div>${auto ? (autoInfo.error ? `<p class="platform-help">${escapeHtml(autoInfo.error)}</p>` : "") : manual ? `<p class="platform-help">${classLabel(b.asset_class)} · ${lang === "en" ? "Detail sum (reference)" : "하위 자산 합계 (참고용)"} ${won.format(detailTotals.value)}<br>${lang === "en" ? "Manual balance replaces detail values, Stable amounts and exclusions. Matching coin-wallet details are not added again." : "아래 내역의 평가액·Stable·총액 제외 대신 수동 설정을 반영해. 같은 이름의 코인 포트폴리오도 중복 합산하지 않아."}</p>` : ""}<label class="platform-balance-toggle"><input type="checkbox" data-balance-toggle="${index}" ${manual ? "checked" : ""}> ${lang === "en" ? "Use manual balance" : "수동 잔액 사용"}</label></div><div class="section-actions platform-actions"><button class="chip" data-balance-edit="${index}">${lang === "en" ? "Edit balance" : "잔액 수정"}</button><button class="chip" data-platform-rename="${index}">${c("renamePlatform")}</button><button class="chip platform-danger" data-platform-delete="${index}">${c("deletePlatform")}</button><button class="chip" data-platform-add="${index}">${c("addAsset")}</button></div></header><div class="table-wrap"><table><thead><tr>${heads.map((key) => `<th>${["valuation", "currentPrice", "quantity"].includes(key) ? `<button class="table-sort" data-detail-sort="${index}" data-sort-key="${key}">${c(key)} ${order?.key === key ? (order.dir === "asc" ? "↑" : "↓") : "↕"}</button>` : key === "weight" && auto ? "플랫폼 내 비중" : c(key)}</th>`).join("")}<th></th></tr></thead><tbody>${auto ? `<tr class="asset-row-cash auto-cash-row"><td><strong>Cash (Stable)</strong></td><td><span class="pill">Cash</span></td><td>—</td><td>—</td><td class="asset-value">${autoInfo.error ? "계산 보류" : won.format(autoInfo.cash) + (b.currency === "USD" ? usdText(autoInfo.cash / fx) : "")}</td><td class="asset-weight">${autoInfo.error ? "—" : `${(autoInfo.total ? (autoInfo.cash / autoInfo.total) * 100 : 0).toFixed(2)}%`}</td><td colspan="2">${autoInfo.error ? escapeHtml(autoInfo.error) : ""}</td></tr>` : ""}${sortedDetails.map((a) => row(a, auto, autoInfo)).join("")}</tbody></table></div></section>`;
         })
         .join("")
     : `<p class="empty-assets">${c("emptyAssets")}</p>`;
   formatNumberInputs($("assetRows"));
+  bindPlatformOrdering(groups, completePlatformOrder);
   document.querySelectorAll("[data-detail-sort]").forEach(
     (button) =>
       (button.onclick = () => {
@@ -1001,6 +1039,85 @@ function renderAssets() {
   document
     .querySelectorAll("[data-excluded]")
     .forEach((input) => (input.onchange = () => saveTotalExclusion(input)));
+}
+function bindPlatformOrdering(groups, completeOrder) {
+  const names = groups.map((group) => group.name),
+    storedNames = completeOrder.length ? completeOrder : names;
+  let dragging = null,
+    target = null,
+    after = false;
+  const clear = () => {
+    document
+      .querySelectorAll(".platform-card")
+      .forEach((card) =>
+        card.classList.remove(
+          "platform-dragging",
+          "platform-drop-before",
+          "platform-drop-after",
+        ),
+      );
+  };
+  document.querySelectorAll("[data-platform-drag]").forEach((handle) => {
+    handle.onkeydown = (event) => {
+      if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const source = handle.dataset.platformDrag,
+        index = names.indexOf(source),
+        nextIndex = event.key === "ArrowUp" ? index - 1 : index + 1;
+      if (nextIndex < 0 || nextIndex >= names.length) return;
+      savePlatformOrder(
+        movePlatform(
+          storedNames,
+          source,
+          names[nextIndex],
+          event.key === "ArrowDown",
+        ),
+      );
+      valueSort = null;
+      renderAssets();
+      document
+        .querySelector(`[data-platform-drag="${CSS.escape(source)}"]`)
+        ?.focus();
+    };
+    handle.onpointerdown = (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      dragging = handle.dataset.platformDrag;
+      handle.setPointerCapture(event.pointerId);
+      handle.closest(".platform-card")?.classList.add("platform-dragging");
+    };
+    handle.onpointermove = (event) => {
+      if (!dragging) return;
+      if (event.clientY < 72) window.scrollBy(0, -18);
+      else if (event.clientY > window.innerHeight - 72) window.scrollBy(0, 18);
+      const card = document
+        .elementFromPoint(event.clientX, event.clientY)
+        ?.closest(".platform-card");
+      clear();
+      handle.closest(".platform-card")?.classList.add("platform-dragging");
+      target = card?.dataset.platformName || null;
+      if (!target || target === dragging) return;
+      const rect = card.getBoundingClientRect();
+      after = event.clientY > rect.top + rect.height / 2;
+      card.classList.add(
+        after ? "platform-drop-after" : "platform-drop-before",
+      );
+    };
+    const finish = () => {
+      if (dragging && target && dragging !== target) {
+        savePlatformOrder(movePlatform(storedNames, dragging, target, after));
+        valueSort = null;
+        dragging = target = null;
+        clear();
+        renderAssets();
+      } else {
+        dragging = target = null;
+        clear();
+      }
+    };
+    handle.onpointerup = finish;
+    handle.onpointercancel = finish;
+  });
 }
 function openPlatformBalance(name, enable, currency) {
   const all = assets.filter((a) => platformName(a) === name);
