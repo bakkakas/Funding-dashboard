@@ -43,3 +43,11 @@
 .plan-score-details{margin:12px 0 20px;font-size:12px}.execution-conditions h4{margin:0 0 10px}
 @media(max-width:650px){.execution-rule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.execution-section{padding:14px}.execution-card{padding:12px}}
 @media(max-width:380px){.execution-rule-grid{grid-template-columns:minmax(0,1fr)}}
+.investment-principles-list{display:grid;gap:14px;margin:22px 0;padding-left:32px;line-height:1.7}
+.investment-principles-list li{padding-left:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.investment-principles-list li::marker{color:var(--accent);font-weight:700}
+.investment-principles-notes{white-space:pre-wrap;overflow-wrap:anywhere}
+.execution-risk-summary,.execution-risk-editor{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.execution-risk-summary>summary,.execution-risk-editor>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.execution-risk-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+@media(max-width:650px){.execution-risk-fields{grid-template-columns:1fr}.investment-principles-list{padding-left:25px}.investment-principles-list li{padding-left:4px}}

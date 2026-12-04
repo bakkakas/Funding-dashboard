@@ -1,4 +1,4 @@
-import {ExecutionPlanner} from './execution-plan.js?v=1';
+import {ExecutionPlanner} from './execution-plan.js?v=2';
 import {MarketEvents} from './market-events.js?v=3';
 import {IMPACTS,CATEGORIES,SCOPES,seoulDate,isDue,normalizePlan,filterPlans,impactScore,planScores,overallScore} from './investment-plan-model.js?v=4';
 const signed=n=>n>0?`+${n}`:String(n);
@@ -31,7 +31,7 @@ export class InvestmentPlan {
 
  <p class="plan-note" data-board-text="copy-investment-plan-11">만료 안내는 이 페이지와 ‘투자 계획’ 탭에 표시돼요. 앱 밖 푸시·텔레그램 알림은 보내지 않아요.</p>`;
  const rulesHost=document.createElement('div'),plansHost=document.createElement('div');
- rulesHost.dataset.boardBlock='plan-rules';rulesHost.dataset.boardLabel='공통 투자 규칙';plansHost.dataset.boardBlock='plan-execution';plansHost.dataset.boardLabel='종목별 실행 계획';
+ rulesHost.dataset.boardBlock='plan-rules';rulesHost.dataset.boardLabel='나의 투자 원칙';plansHost.dataset.boardBlock='plan-execution';plansHost.dataset.boardLabel='종목별 실행 계획';
  host.prepend(rulesHost);host.append(plansHost);
  this.execution=new ExecutionPlanner(db,rulesHost,plansHost);
  const scores=document.createElement('details');scores.className='plan-score-details';scores.innerHTML='<summary>참고: 기존 판단 점수 · 매수 허가 조건 아님</summary>';

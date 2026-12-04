@@ -1,10 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeRules,normalizeExecution,assessPlan} from '../js/execution-plan-model.js';
+import {normalizeRules,normalizeExecution,principleLines,assessPlan} from '../js/execution-plan-model.js';
 import {normalizePlan} from '../js/investment-plan-model.js';
 const today='2026-11-20';
 const rules=()=>normalizeRules({capital:100000000,protected_cash:20000000,min_cash:30000000,max_risk_pct:60,max_asset_pct:15,max_sector_pct:30,loss_limit:5000000,loss_action:'재검토 후 축소',current_cash:50000000,current_risk:50000000,checked_on:today});
 const plan=()=>normalizeExecution({target:'Example',sector:'반도체',thesis:'실적',horizon:'3년',add_rule:'증가 확인 후 검토',invalidation:'실적 악화 시 축소',exit_rule:'상한 초과 시 리밸런싱',initial_pct:5,max_pct:10,current_value:0,sector_value:10000000,checked_on:today,review_on:'2026-11-27',state:'watch',conditions:[{text:'실적 기준 확인',status:'met',checked_on:today,evidence:'공시 확인'}],context_ids:[]});
+test('personal principles preserve legacy financial rules, notes and readiness',()=>{
+ const legacy={...rules(),notes:'기존 계좌 구분 메모'};
+ const updated=normalizeRules({...legacy,principles:'  이해한 대상에만 투자한다.\n조급할 때 다시 읽는다.  '});
+ assert.equal(updated.principles,'이해한 대상에만 투자한다.\n조급할 때 다시 읽는다.');
+ assert.deepEqual({...updated,principles:''},legacy);
+ assert.deepEqual(assessPlan(updated,plan(),[],today),assessPlan(legacy,plan(),[],today));
+ assert.equal(normalizeRules({principles:'원칙만 작성'}).capital,null);
+ assert.equal(assessPlan(normalizeRules({principles:'원칙만 작성'}),plan(),[],today).ready,false);
+ assert.throws(()=>normalizeRules({principles:'가'.repeat(4001)}));
+});
+test('principles display one per line without duplicate list markers or forced ten items',()=>{
+ assert.deepEqual(principleLines(),[]);
+ assert.deepEqual(principleLines('1. 첫 원칙\r\n\n2) 둘째 원칙\n- 세 번째\n10.5% 숫자는 유지\n<img src=x>'),['첫 원칙','둘째 원칙','세 번째','10.5% 숫자는 유지','<img src=x>']);
+ assert.equal(principleLines(Array.from({length:12},(_,i)=>`${i+1}. 원칙`).join('\n')).length,12);
+});
 test('blank amounts remain unknown, explicit zero survives, invalid inputs rejected',()=>{assert.equal(normalizeRules({}).current_cash,null);assert.equal(normalizeRules({current_cash:0}).current_cash,0);assert.throws(()=>normalizeRules({capital:0}));assert.throws(()=>normalizeRules({max_asset_pct:101}));assert.throws(()=>normalizeRules({capital:10,protected_cash:11}));assert.throws(()=>normalizeExecution({...plan(),initial_pct:20,max_pct:10}));});
 test('ready requires independent risk and execution gates, no score input',()=>{assert.equal(assessPlan(rules(),plan(),[],today).ready,true);assert.equal(assessPlan(null,plan(),[],today).ready,false);assert.equal(assessPlan({...rules(),loss_action:''},plan(),[],today).ready,false);});
 test('free room uses max cash floor, existing exposure and lesser risk capacity',()=>{const a=assessPlan(rules(),plan(),[],today);assert.equal(a.room,10000000);assert.equal(a.amount,5000000);assert.equal(assessPlan({...rules(),current_risk:40000000},plan(),[],today).room,20000000);});

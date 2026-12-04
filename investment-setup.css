@@ -551,3 +551,6 @@
 .susde-return-example small{color:var(--muted)}
 
 #susdeReturns .usde-change small span{white-space:nowrap}
+.header>div:first-child{flex-shrink:0}
+.header-side,.header-market-row,.header-actions{max-width:100%;min-width:0}
+@media(max-width:600px){.fx-ticker{white-space:normal;overflow-wrap:anywhere}.header-actions #loginButton{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
