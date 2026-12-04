@@ -9,10 +9,13 @@ const date=v=>{if(!v)return '';if(!validDate(v))throw Error('유효한 날짜를
 const option=(v,values,fallback)=>{const s=v||fallback;if(!values.includes(s))throw Error('선택 값을 확인해 주세요.');return s;};
 export function normalizeRules(v={}){
  const r={};for(const k of Object.keys(RULE_NUMBERS))r[k]=number(v[k],k.endsWith('_pct')?100:1e14);
- r.leverage=option(v.leverage,['none','review'],'none');r.loss_action=str(v.loss_action);r.notes=str(v.notes);r.checked_on=date(v.checked_on);
+ r.leverage=option(v.leverage,['none','review'],'none');r.loss_action=str(v.loss_action);r.notes=str(v.notes);r.principles=str(v.principles);r.checked_on=date(v.checked_on);
  if(r.capital===0)throw Error('총자산은 0보다 커야 해요.');
  if(r.capital!=null&&['protected_cash','min_cash','current_cash'].some(k=>r[k]!=null&&r[k]>r.capital))throw Error('현금·보호자금이 총자산을 초과해요. 배분 기준을 확인해 주세요.');
  return r;
+}
+export function principleLines(text=''){
+ return String(text).split(/\r?\n/).map(line=>line.trim().replace(/^(?:\d+[.)]|[-*•])\s+/, '')).filter(Boolean);
 }
 export function normalizeExecution(v={}){
  const p={};for(const k of Object.keys(PLAN_TEXT))p[k]=str(v[k],k==='target'||k==='sector'?120:4000);
@@ -31,9 +34,9 @@ export function normalizeExecution(v={}){
 }
 export function assessPlan(r,p,contexts=[],today=seoulDate()){
  const reasons=[];let room=null,amount=null;
- if(!r)reasons.push('공통 투자 규칙 미저장');
+ if(!r)reasons.push('자금·위험 기준 미저장');
  else{
-  if(Object.keys(RULE_NUMBERS).some(k=>r[k]==null)||!r.loss_action?.trim())reasons.push('공통 규칙·현황에 미정 항목 있음');
+  if(Object.keys(RULE_NUMBERS).some(k=>r[k]==null)||!r.loss_action?.trim())reasons.push('자금·위험 기준에 미정 항목 있음');
   if(r.loss_limit===0)reasons.push('추가 손실 허용 기준 0원 · 위험 투자 재검토 필요');
   if(r.checked_on!==today)reasons.push('공통 자금 현황을 오늘 기준으로 확인 필요');
   if(r.capital>0&&['current_cash','current_risk','protected_cash','min_cash','max_risk_pct'].every(k=>r[k]!=null)){
