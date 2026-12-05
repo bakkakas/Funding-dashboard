@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T10:40:20.884494+00:00",
+  "updatedAt": "2026-12-05T02:55:28.810327+00:00",
   "timezone": "Asia/Seoul",
   "windowDays": 30,
   "sources": {
     "fed": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -133,7 +133,7 @@
     },
     "bls": {
       "checkedAt": "2026-12-04T10:40:20.884494+00:00",
-      "status": "fallback",
+      "status": "stale",
       "primaryError": "HTTPError",
       "provider": "TradingView economic calendar",
       "events": [
@@ -209,10 +209,11 @@
           "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
           "sourceProvider": "TradingView economic calendar"
         }
-      ]
+      ],
+      "error": "HTTPError"
     },
     "bea": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -394,7 +395,7 @@
       ]
     },
     "ecb": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -587,7 +588,7 @@
       ]
     },
     "boj": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -714,7 +715,7 @@
       ]
     },
     "bok": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -742,7 +743,7 @@
       ]
     },
     "samsung": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -759,7 +760,7 @@
       ]
     },
     "hynix": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -776,12 +777,12 @@
       ]
     },
     "nasdaq": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": []
     },
     "elections": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
+      "checkedAt": "2026-12-05T02:55:28.810327+00:00",
       "status": "ok",
       "events": [
         {
@@ -820,7 +821,9 @@
       ]
     }
   },
-  "warnings": [],
+  "warnings": [
+    "bls"
+  ],
   "events": [
     {
       "id": "cpi:2026-09-11",
@@ -833,7 +836,7 @@
       "sourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "dateNote": "Consumer Price Index",
       "sourceKey": "bls",
-      "stale": false
+      "stale": true
     },
     {
       "id": "fomc:2026-09-16",
@@ -885,7 +888,7 @@
       "sourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "dateNote": "Employment Situation",
       "sourceKey": "bls",
-      "stale": false
+      "stale": true
     },
     {
       "id": "cpi:2026-10-14",
@@ -898,7 +901,7 @@
       "sourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "dateNote": "Consumer Price Index",
       "sourceKey": "bls",
-      "stale": false
+      "stale": true
     },
     {
       "id": "bok:2026-10-22",
@@ -1004,7 +1007,7 @@
       "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "sourceProvider": "TradingView economic calendar",
       "sourceKey": "bls",
-      "stale": false
+      "stale": true
     },
     {
       "id": "pce:2026-11-25",
@@ -1045,7 +1048,7 @@
       "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "sourceProvider": "TradingView economic calendar",
       "sourceKey": "bls",
-      "stale": false
+      "stale": true
     },
     {
       "id": "cpi:2026-12-10",
@@ -1060,7 +1063,7 @@
       "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "sourceProvider": "TradingView economic calendar",
       "sourceKey": "bls",
-      "stale": false
+      "stale": true
     },
     {
       "id": "fomc:2026-12-09",
