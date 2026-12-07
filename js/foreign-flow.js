@@ -1,4 +1,5 @@
-import {sessionMinute,sessionTime} from './market-session.js?v=1';
+import {sessionTime} from './market-session.js?v=1';
+import {investorKeys,threeInvestorTotal,intradayPoints} from './intraday-flow.js?v=1';
 import {initCreditCharts,renderCreditCharts,setCreditIndexHistory} from './credit-balance.js?v=5';
 import {setupForeignHeader} from './foreign-header.js?v=5';
 import {FlowPanel} from './flow-panel.js?v=6';
@@ -24,10 +25,12 @@ function renderIntraday(){
  const en=lang==='en';
  $('intradayTitle').textContent=`${market} · ${en?'Intraday investor net buying':'장중 투자자별 수급'} · KRX`;
  const all=live?.marketIntraday?.[market]||[],date=all.reduce((a,r)=>r.date>a?r.date:a,''),rows=all.filter(r=>r.date===date),latest=rows.at(-1);
- const names=en?['Foreign','Individuals','Institutions']:['외국인','개인','기관'];
- $('intradaySummary').textContent=latest?`${date} ${latest.sourceTime||latest.time} · `+['foreign','individual','institution'].map((k,i)=>`${names[i]} ${nf.format(latest[k])} ${en?'KRW 100M':'억원'}`).join(' · '):(en?'No intraday data available':'장중 자료 미제공');
- $('intradayNote').textContent=en?'Market-wide cumulative net amounts (KRW 100M). Collected about every 15 minutes during trading hours.':'시장 전체 누적 순매수금액 · 단위: 억원 · 장중 약 15분 간격 수집 · 09:00~15:30 고정 · 화면 1분마다 갱신';
- const config={type:'line',data:{datasets:['foreign','individual','institution'].map((k,i)=>({label:names[i],data:rows.map(r=>({x:sessionMinute(r.time),y:Number.isFinite(r[k])?r[k]:null})).filter(r=>r.x!==null&&r.x>=540&&r.x<=930).sort((a,b)=>a.x-b.x),borderColor:['#23e7a5','#8ea2ff','#f5c451'][i],pointRadius:2,borderWidth:2}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#dce8df'}},tooltip:{callbacks:{title:items=>items.length?sessionTime(items[0].parsed.x):''}}},scales:{x:{type:'linear',min:540,max:930,ticks:{color:'#82958b',stepSize:30,autoSkip:false,maxRotation:0,callback:value=>value===930||(value%60===0&&value<900)?sessionTime(value):''}},y:{grid:{display:true,color:'rgba(130,149,139,.3)',lineWidth:1},ticks:{color:'#82958b'},title:{display:true,text:en?'KRW 100M':'억원',color:'#82958b'}}}}};if(chart){chart.data=config.data;chart.options=config.options;chart.update('none');}else chart=new Chart($('intradayChart'),config);
+ const names=en?['Foreign','Individuals','Institutions','3-group total']:['외국인','개인','기관','3주체 합산'];
+ const amount=value=>Number.isFinite(value)?`${nf.format(value)} ${en?'KRW 100M':'억원'}`:'—';
+ $('intradaySummary').textContent=latest?`${date} ${latest.sourceTime||latest.time} · `+investorKeys.map((k,i)=>`${names[i]} ${amount(latest[k])}`).join(' · '):(en?'No intraday data available':'장중 자료 미제공');
+ $('intradayTotal').textContent=`${names[3]} ${amount(threeInvestorTotal(latest))}`;
+ $('intradayNote').textContent=en?'Cumulative net buying since open · KRW 100M · Collected about every 15 minutes; page refreshes every minute. Total = foreign + individuals + institutions; excludes other corporations and other foreigners. Not net money flowing into/out of the whole market.':'장 시작부터 누적 순매수 · 단위: 억원 · 약 15분 간격 수집 · 화면 1분마다 갱신. 합산 = 외국인 + 개인 + 기관 (기타법인·기타외국인 제외). 시장 전체 자금 유출입을 뜻하지 않습니다.';
+ const config={type:'line',data:{datasets:[...investorKeys,'total'].map((k,i)=>({label:names[i],data:intradayPoints(rows,k),borderColor:['#23e7a5','#8ea2ff','#f5c451','#f3a4d5'][i],pointRadius:2,borderWidth:k==='total'?3:2,borderDash:k==='total'?[7,4]:[],spanGaps:false}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#dce8df'}},tooltip:{callbacks:{title:items=>items.length?sessionTime(items[0].parsed.x):'',label:item=>`${item.dataset.label}: ${amount(item.parsed.y)}`}}},scales:{x:{type:'linear',min:540,max:930,ticks:{color:'#82958b',stepSize:30,autoSkip:false,maxRotation:0,callback:value=>value===930||(value%60===0&&value<900)?sessionTime(value):''}},y:{grid:{display:true,color:'rgba(130,149,139,.3)',lineWidth:1},ticks:{color:'#82958b'},title:{display:true,text:en?'KRW 100M':'억원',color:'#82958b'}}}}};if(chart){chart.data=config.data;chart.options=config.options;chart.update('none');}else chart=new Chart($('intradayChart'),config);
 }
 async function read(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json();}
 initCreditCharts(lang);
