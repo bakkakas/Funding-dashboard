@@ -1,5 +1,5 @@
 import {sessionTime} from './market-session.js?v=1';
-import {investorKeys,threeInvestorTotal,intradayPoints} from './intraday-flow.js?v=1';
+import {investorKeys,fourInvestorTotal,intradayPoints} from './intraday-flow.js?v=2';
 import {initCreditCharts,renderCreditCharts,setCreditIndexHistory} from './credit-balance.js?v=5';
 import {setupForeignHeader} from './foreign-header.js?v=5';
 import {FlowPanel} from './flow-panel.js?v=6';
@@ -25,12 +25,17 @@ function renderIntraday(){
  const en=lang==='en';
  $('intradayTitle').textContent=`${market} · ${en?'Intraday investor net buying':'장중 투자자별 수급'} · KRX`;
  const all=live?.marketIntraday?.[market]||[],date=all.reduce((a,r)=>r.date>a?r.date:a,''),rows=all.filter(r=>r.date===date),latest=rows.at(-1);
- const names=en?['Foreign','Individuals','Institutions','3-group total']:['외국인','개인','기관','3주체 합산'];
- const amount=value=>Number.isFinite(value)?`${nf.format(value)} ${en?'KRW 100M':'억원'}`:'—';
+ const names=en?['Foreign','Individuals','Institutions','Other corporations','4-group total']:['외국인','개인','기관','기타법인','4주체 합산'];
+ const amount=value=>Number.isFinite(value)?`${nf.format(Math.abs(value)<0.005?0:value)} ${en?'KRW 100M':'억원'}`:'—';
  $('intradaySummary').textContent=latest?`${date} ${latest.sourceTime||latest.time} · `+investorKeys.map((k,i)=>`${names[i]} ${amount(latest[k])}`).join(' · '):(en?'No intraday data available':'장중 자료 미제공');
- $('intradayTotal').textContent=`${names[3]} ${amount(threeInvestorTotal(latest))}`;
- $('intradayNote').textContent=en?'Cumulative net buying since open · KRW 100M · Collected about every 15 minutes; page refreshes every minute. Total = foreign + individuals + institutions; excludes other corporations. Intraday foreign figures include other foreigners. Not net money flowing into/out of the whole market.':'장 시작부터 누적 순매수 · 단위: 억원 · 약 15분 간격 수집 · 화면 1분마다 갱신. 합산 = 외국인 + 개인 + 기관 (기타법인 제외). 장중 외국인은 기타외국인을 포함합니다. 시장 전체 자금 유출입을 뜻하지 않습니다.';
- const config={type:'line',data:{datasets:[...investorKeys,'total'].map((k,i)=>({label:names[i],data:intradayPoints(rows,k),borderColor:['#23e7a5','#8ea2ff','#f5c451','#f3a4d5'][i],pointRadius:2,borderWidth:k==='total'?3:2,borderDash:k==='total'?[7,4]:[],spanGaps:false}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#dce8df'}},tooltip:{callbacks:{title:items=>items.length?sessionTime(items[0].parsed.x):'',label:item=>`${item.dataset.label}: ${amount(item.parsed.y)}`}}},scales:{x:{type:'linear',min:540,max:930,ticks:{color:'#82958b',stepSize:30,autoSkip:false,maxRotation:0,callback:value=>value===930||(value%60===0&&value<900)?sessionTime(value):''}},y:{grid:{display:true,color:'rgba(130,149,139,.3)',lineWidth:1},ticks:{color:'#82958b'},title:{display:true,text:en?'KRW 100M':'억원',color:'#82958b'}}}}};if(chart){chart.data=config.data;chart.options=config.options;chart.update('none');}else chart=new Chart($('intradayChart'),config);
+ $('intradayTotal').textContent=`${names[4]} ${amount(fourInvestorTotal(latest))}`;
+ $('intradayNote').textContent=en?'Cumulative net buying since open · KRW 100M · Collected about every 15 minutes; page refreshes every minute. Total = foreign + individuals + institutions + other corporations. Foreign includes other foreigners; the four groups balance to approximately zero (rounding differences). Earlier uncollected corporate values stay blank.':'장 시작부터 누적 순매수 · 단위: 억원 · 약 15분 간격 수집 · 화면 1분마다 갱신. 합산 = 외국인 + 개인 + 기관 + 기타법인. 외국인은 기타외국인 포함. 전체 매수·매도가 상쇄되어 합산은 원칙적으로 0이며 반올림 차이가 남을 수 있습니다. 기타법인 수집 전 구간은 빈칸입니다.';
+ $('corporateBuyersTitle').textContent=en?'Who buys under other corporations?':'기타법인 중 누가 매수했나요?';
+ $('corporateBuyersNote').textContent=en?'Public investor-flow statistics disclose category totals, not buyer names. Other corporations include ordinary companies trading their own or other companies’ shares. Treasury-share applications/executions and ownership disclosures can identify only a subset; they are not a complete list of today’s corporate buyers.':'공개 투자자별 수급은 기타법인 전체 합계만 제공하며, 매수 법인명은 공개하지 않습니다. 일반 기업의 자사주 매입·매도와 다른 회사 주식 투자 등이 포함됩니다. 자사주 신청·체결 내역이나 지분 공시로 일부만 확인할 수 있으며, 오늘의 전체 매수 법인 명단은 아닙니다.';
+ $('corporateBuyersScope').textContent=en?'An application is not an executed purchase. A shareholding disclosure may report an earlier trade and must not be equated with today’s intraday flow.':'매수 신청은 체결이 아니며, 지분 공시의 실제 거래일도 공시일과 다를 수 있습니다. 확인되지 않은 법인명을 추정해 표시하지 않습니다.';
+ $('corporateTreasuryLink').textContent=en?'KRX treasury-share applications / executions ↗':'KRX 자사주 신청·체결 내역 ↗';
+ $('corporateDisclosureLink').textContent=en?'DART shareholding / treasury-share disclosures ↗':'DART 지분·자사주 공시 ↗';
+ const config={type:'line',data:{datasets:[...investorKeys,'total'].map((k,i)=>({label:names[i],data:intradayPoints(rows,k),borderColor:['#23e7a5','#8ea2ff','#f5c451','#61d8ef','#f3a4d5'][i],pointRadius:2,borderWidth:k==='total'?3:2,borderDash:k==='total'?[7,4]:[],spanGaps:false}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#dce8df'}},tooltip:{callbacks:{title:items=>items.length?sessionTime(items[0].parsed.x):'',label:item=>`${item.dataset.label}: ${amount(item.parsed.y)}`}}},scales:{x:{type:'linear',min:540,max:930,ticks:{color:'#82958b',stepSize:30,autoSkip:false,maxRotation:0,callback:value=>value===930||(value%60===0&&value<900)?sessionTime(value):''}},y:{grid:{display:true,color:'rgba(130,149,139,.3)',lineWidth:1},ticks:{color:'#82958b'},title:{display:true,text:en?'KRW 100M':'억원',color:'#82958b'}}}}};if(chart){chart.data=config.data;chart.options=config.options;chart.update('none');}else chart=new Chart($('intradayChart'),config);
 }
 async function read(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json();}
 initCreditCharts(lang);
