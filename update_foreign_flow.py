@@ -12,6 +12,9 @@ KST=timezone(timedelta(hours=9))
 
 FLOW_BASIS = 'KRX+NXT'
 TREND_URL = 'https://m.stock.naver.com/front-api/stock/domestic/trend'
+MARKET_TREND_URL = 'https://stock.naver.com/api/domestic/market/trend/daily'
+INSTITUTION_CODES = ('1000','2000','3000','3100','4000','5000','6000','7000')
+INVESTOR_CODES = set(INSTITUTION_CODES) | {'7100','8000','9000','9001'}
 
 
 def num(value, pct=False):
@@ -80,24 +83,44 @@ def parse_index_snapshot(trend,basic,now_kst=None):
     now_kst=now_kst or datetime.now(KST)
     bizdate=str(trend.get('bizdate',''))
     if not re.fullmatch(r'\d{8}',bizdate): raise ValueError('Missing index flow business date')
-    traded_at=basic.get('localTradedAt')
-    try: source_time=datetime.fromisoformat(traded_at).astimezone(KST).strftime('%H:%M')
-    except (TypeError,ValueError): source_time=now_kst.strftime('%H:%M')
+    day=datetime.strptime(bizdate,'%Y%m%d').date()
+    try: observed=datetime.fromisoformat(basic.get('localTradedAt')).astimezone(KST)
+    except (TypeError,ValueError): observed=now_kst
+    if observed.date()!=day: raise ValueError('Index price and flow business dates differ')
+    # All groups come from ONE detailed response, avoiding cross-endpoint skew.
+    items=trend.get('netAmounts',[])
+    if len(items)!=len(INVESTOR_CODES) or {r.get('investorGubun') for r in items}!=INVESTOR_CODES:
+        raise ValueError('Incomplete index investor categories')
+    amounts={}
+    for item in items:
+        try:
+            net,buy,sell=(int(str(item[key]).replace(',','')) for key in ('diffValue','buyPrice','sellPrice'))
+        except (KeyError,ValueError,TypeError): raise ValueError('Incomplete index flow values')
+        if min(buy,sell)<0 or buy-sell!=net: raise ValueError('Index buy/sell reconciliation failed')
+        amounts[item['investorGubun']]=net
+    # The provider rounds each of 12 categories to KRW million. Do not force zero.
+    if abs(sum(amounts.values()))>len(INVESTOR_CODES)*1_000_000:
+        raise ValueError('Index investor totals do not reconcile')
     values={
-        'individual':num(trend.get('personalValue','')),
-        'foreign':num(trend.get('foreignValue','')),
-        'institution':num(trend.get('institutionalValue','')),
+        'individual':amounts['8000']/100_000_000,
+        'foreign':(amounts['9000']+amounts['9001'])/100_000_000,
+        'institution':sum(amounts[code] for code in INSTITUTION_CODES)/100_000_000,
+        'otherCorporation':amounts['7100']/100_000_000,
     }
-    if any(value is None for value in values.values()): raise ValueError('Incomplete index flow values')
-    return {'date':datetime.strptime(bizdate,'%Y%m%d').date().isoformat(),'sourceTime':source_time,**values}
+    return {'date':day.isoformat(),'sourceTime':observed.strftime('%H:%M'),
+            'collectedAt':now_kst.isoformat(),'flowSource':'naver-detailed-KRX',**values}
 
 def fetch_index_snapshot(market):
     headers={'User-Agent':'Mozilla/5.0 FundingDashboard/1.0','Referer':f'https://m.stock.naver.com/domestic/index/{market}/total'}
-    payloads=[]
-    for endpoint in ('trend','basic'):
-        req=Request(f'https://m.stock.naver.com/api/index/{market}/{endpoint}',headers=headers)
-        with urlopen(req,timeout=20) as res: payloads.append(json.load(res))
-    return parse_index_snapshot(*payloads)
+    req=Request(f'https://m.stock.naver.com/api/index/{market}/basic',headers=headers)
+    with urlopen(req,timeout=20) as res: basic=json.load(res)
+    now=datetime.now(KST)
+    params={'tradeType':'KRX','marketType':market,'bizdate':now.strftime('%Y%m%d'),'startIdx':0,'pageSize':1}
+    req=Request(MARKET_TREND_URL+'?'+urlencode(params),headers=headers)
+    with urlopen(req,timeout=20) as res: payload=json.load(res)
+    rows=payload.get('content',[])
+    if not rows: raise ValueError('No detailed index flow data')
+    return parse_index_snapshot(rows[0],basic,now)
 
 def collect(code, existing=None):
     existing = existing or []
@@ -151,7 +174,7 @@ def main():
     if OUTPUT.exists():
         try: previous_intraday=json.loads(OUTPUT.read_text(encoding='utf-8')).get('marketIntraday',{})
         except (OSError,json.JSONDecodeError): pass
-    data={'updatedAt':datetime.now(timezone.utc).isoformat(),'startDate':START_DATE.isoformat(),'schemaVersion':2,'stockFlowBasis':FLOW_BASIS,'marketFlowBasis':'KRX','source':'Naver Finance: stock flow KRX+NXT; market intraday KRX; published issuer ownership ratio','stocks':{}}
+    data={'updatedAt':datetime.now(timezone.utc).isoformat(),'startDate':START_DATE.isoformat(),'schemaVersion':3,'stockFlowBasis':FLOW_BASIS,'marketFlowBasis':'KRX','marketForeignDefinition':'9000+9001 (foreign including other foreigners)','marketOtherCorporationDefinition':'7100 (other corporations)','marketFlowUnit':'KRW 100M','source':'Naver Finance: stock flow KRX+NXT; market intraday KRX; published issuer ownership ratio','stocks':{}}
     warnings=[]
     for code,name in STOCKS.items():
         previous_records=previous.get(code,{}).get('records',[])
