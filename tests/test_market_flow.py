@@ -14,6 +14,33 @@ class MarketFlowTest(unittest.TestCase):
   with self.assertRaises(KeyError):m.parse_row(r)
  def test_bool_not_numeric(self):
   with self.assertRaises(ValueError):m.amount(True)
+ def test_other_corporations_use_published_code_not_balancing_residual(self):
+  r=self.row();r['netAmounts'].append({'investorGubun':'7100','diffValue':'-7000000','buyPrice':'3000000','sellPrice':'10000000'})
+  parsed=m.parse_row(r)
+  self.assertEqual(parsed['otherCorporationNetKRW'],-7000000)
+  self.assertEqual(parsed['foreignNetKRW'],-100000000)
+  self.assertEqual(parsed['otherForeignNetKRW'],90000000)
+  r['netAmounts'][-1]['diffValue']='0'
+  with self.assertRaises(ValueError):m.parse_row(r)
+ def test_missing_corporation_is_not_zero(self):
+  r=self.row();self.assertIsNone(m.parse_row(r)['otherCorporationNetKRW'])
+  r['netAmounts'].append({'investorGubun':'7100','diffValue':'0','buyPrice':'1000000','sellPrice':'1000000'})
+  self.assertEqual(m.parse_row(r)['otherCorporationNetKRW'],0)
+ def test_existing_history_without_corporations_is_backfilled_past_recent_window(self):
+  from unittest.mock import patch
+  from urllib.parse import urlparse,parse_qs
+  old=[{'date':'2016-01-04','institutionNetKRW':1,'tradingValueKRW':1,'close':123},
+       {'date':'2026-11-09','institutionNetKRW':1,'tradingValueKRW':1,'close':456}]
+  pages=[]
+  def get(url):
+   if '/trend/daily?' not in url:return []
+   page=int(parse_qs(urlparse(url).query)['startIdx'][0]);pages.append(page)
+   row=self.row();row['bizdate']=['20261109','20260901','20160104'][page]
+   row['netAmounts'].append({'investorGubun':'7100','diffValue':'1000000','buyPrice':'1000000','sellPrice':'0'})
+   return {'content':[row],'last':page==2}
+  with patch.object(m,'get',side_effect=get),patch.object(m,'collect_volume',return_value={}):rows=m.collect('KOSPI',old)
+  self.assertEqual(pages,[0,1,2]);self.assertEqual(rows[0]['otherCorporationNetKRW'],1000000)
+  self.assertEqual(rows[0]['close'],123);self.assertEqual(rows[-1]['close'],456)
  def test_collection_excludes_today_and_joins_prices_by_date(self):
   from unittest.mock import patch
   today=m.datetime.now(m.KST).date()
