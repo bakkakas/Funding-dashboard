@@ -2,8 +2,10 @@
 """Refresh public KR consensus / US EPS caches; retain prior files on source failure."""
 import argparse
 import datetime as dt
+import http.client
 import json
 from pathlib import Path
+import ssl
 import subprocess
 import urllib.request
 import urllib.error
@@ -14,15 +16,19 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 ISSUERS = {'stock-googl':'GOOGL','stock-amzn':'AMZN','stock-nke':'NKE','stock-novo-nordisk':'NVO','stock-otly':'OTLY'}
 DOMESTIC = ['005380','263750','005930','000660']
+MAX_ATTEMPTS = 3
+RETRYABLE_HTTP = {408, 429, 500, 502, 503, 504}
 
-def get(url):
+def get(url, sleep=time.sleep):
     request=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'*/*'})
-    for attempt in range(3):
+    for attempt in range(1,MAX_ATTEMPTS+1):
         try:
             with urllib.request.urlopen(request,timeout=25) as response:return response.read().decode()
         except urllib.error.HTTPError as error:
-            if error.code not in (429,500,502,503,504) or attempt==2:raise
-            time.sleep(attempt+1)
+            if error.code not in RETRYABLE_HTTP or attempt==MAX_ATTEMPTS:raise
+        except (urllib.error.URLError,TimeoutError,ConnectionError,ssl.SSLEOFError,http.client.RemoteDisconnected):
+            if attempt==MAX_ATTEMPTS:raise
+        sleep(2**(attempt-1))
 
 def parse(function, payload):
     parser=f"import {{{function}}} from './js/earnings-data.js';let input='';for await(const chunk of process.stdin)input+=chunk;console.log(JSON.stringify({function}({ 'JSON.parse(input)' if function!='yahooEarnings' else 'input' })));"
