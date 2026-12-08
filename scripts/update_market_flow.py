@@ -77,6 +77,14 @@ def parse_row(row):
         if amount(r['buyPrice'])-amount(r['sellPrice'])!=v:raise ValueError('Institution reconciliation failed')
         institution.append(v)
     out['institutionNetKRW']=sum(institution)
+    # Use published other-corporation amounts (7100), never a residual of other groups.
+    corporate=items.get('7100')
+    out['otherCorporationNetKRW']=None
+    if corporate is not None:
+        net=amount(corporate['diffValue'])
+        if amount(corporate['buyPrice'])-amount(corporate['sellPrice'])!=net:
+            raise ValueError('Other corporation reconciliation failed')
+        out['otherCorporationNetKRW']=net
     out['otherForeignNetKRW']=amount(items['9001']['diffValue']) if '9001' in items else None
     return out
 
@@ -84,7 +92,7 @@ def collect(market,existing):
     now=datetime.now(KST)
     records={r['date']:r for r in existing}
     since=(date.fromisoformat(max(records))-timedelta(days=30)).isoformat() if records else START
-    if any('institutionNetKRW' not in r or 'tradingValueKRW' not in r for r in existing):since=START
+    if any('institutionNetKRW' not in r or 'tradingValueKRW' not in r or 'otherCorporationNetKRW' not in r for r in existing):since=START
     seen=set()
     for page in range(80):
         payload=get('https://stock.naver.com/api/domestic/market/trend/daily?'+urlencode({'tradeType':'KRX','marketType':market,'bizdate':now.strftime('%Y%m%d'),'startIdx':page,'pageSize':100}))
@@ -126,7 +134,7 @@ def collect(market,existing):
 
 def main():
     previous=json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {'markets':{}}
-    result={'updatedAt':datetime.now(KST).isoformat(),'source':'Naver Finance','sourceUrl':'https://stock.naver.com/market/stock/kr/trend/trader','basis':'KRX','volumeSource':'Naver index daily candle','volumeSourceUrl':'https://fchart.stock.naver.com/sise.nhn','volumeUnit':'thousand shares','tradingValueDefinition':'전체 12개 투자주체 매수금액 합계 (매도합계 대조, 백만원 반올림 오차 허용); 매수+매도 합산 아님','unit':'KRW','foreignDefinition':'9000 (외국인), 기타외국인(9001) 제외','ownershipStatus':'unavailable','markets':{}}
+    result={'updatedAt':datetime.now(KST).isoformat(),'source':'Naver Finance','sourceUrl':'https://stock.naver.com/market/stock/kr/trend/trader','basis':'KRX','volumeSource':'Naver index daily candle','volumeSourceUrl':'https://fchart.stock.naver.com/sise.nhn','volumeUnit':'thousand shares','tradingValueDefinition':'전체 12개 투자주체 매수금액 합계 (매도합계 대조, 백만원 반올림 오차 허용); 매수+매도 합산 아님','unit':'KRW','foreignDefinition':'9000 (외국인), 기타외국인(9001) 제외','otherCorporationDefinition':'7100 (기타법인), 원자료 직접 집계','ownershipStatus':'unavailable','markets':{}}
     warnings=[]
     for market in ('KOSPI','KOSDAQ'):
         old=previous['markets'].get(market,{}).get('records',[])
