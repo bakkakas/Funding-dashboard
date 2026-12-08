@@ -51,12 +51,19 @@ def fetch_json(url):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            last_error = e
+            if e.code not in {408, 429} and not 500 <= e.code <= 599:
+                break
+            if attempt == MAX_RETRIES:
+                break
+            time.sleep(RETRY_BASE_DELAY * attempt)
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             last_error = e
             if attempt == MAX_RETRIES:
                 break
             time.sleep(RETRY_BASE_DELAY * attempt)
-    raise RuntimeError(f"failed to fetch after {MAX_RETRIES} attempts: {url}: {last_error}")
+    raise RuntimeError(f"failed to fetch after {attempt} attempt{'s' if attempt != 1 else ''}: {url}: {last_error}")
 
 
 def post_json(url, payload):
@@ -71,12 +78,19 @@ def post_json(url, payload):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            last_error = e
+            if e.code not in {408, 429} and not 500 <= e.code <= 599:
+                break
+            if attempt == MAX_RETRIES:
+                break
+            time.sleep(RETRY_BASE_DELAY * attempt)
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             last_error = e
             if attempt == MAX_RETRIES:
                 break
             time.sleep(RETRY_BASE_DELAY * attempt)
-    raise RuntimeError(f"failed to post after {MAX_RETRIES} attempts: {url}: {last_error}")
+    raise RuntimeError(f"failed to post after {attempt} attempt{'s' if attempt != 1 else ''}: {url}: {last_error}")
 
 
 def pair_key(pair):

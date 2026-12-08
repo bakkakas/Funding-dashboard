@@ -2,13 +2,19 @@
 USD values = recorded daily UNI * source daily reference price; NOT execution spend.
 """
 import datetime as dt
+import http.client
 import json
 import math
 import re
+import ssl
+import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE='https://www.defiburn.com/burn'
+MAX_ATTEMPTS=4
+RETRYABLE_HTTP={408,429,500,502,503,504}
 
 
 def objects(value):
@@ -81,8 +87,24 @@ def build(html,now=None):
       'basis':'Source-chain recorded burns; mainnet settlements are separate and never added again.'}
 
 
+def fetch_source(sleep=None):
+    sleep=sleep or time.sleep
+    request=Request(SOURCE,headers={'User-Agent':'FundingDashboard/1.0'})
+    last_error=None
+    for attempt in range(1,MAX_ATTEMPTS+1):
+        try:
+            with urlopen(request,timeout=45) as response:return response.read().decode()
+        except HTTPError as error:
+            if error.code not in RETRYABLE_HTTP:raise
+            last_error=error
+        except (URLError,TimeoutError,ConnectionError,ssl.SSLEOFError,http.client.RemoteDisconnected) as error:
+            last_error=error
+        if attempt<MAX_ATTEMPTS:sleep(2**attempt)
+    raise RuntimeError(f'DeFiBurn fetch failed after {MAX_ATTEMPTS} attempts: {last_error}') from last_error
+
+
 def main():
-    with urlopen(Request(SOURCE,headers={'User-Agent':'FundingDashboard/1.0'}),timeout=45) as r:data=build(r.read().decode())
+    data=build(fetch_source())
     path=ROOT/'data/uni-burns.json'
     if path.exists():
         old=json.loads(path.read_text())

@@ -2,11 +2,25 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock,patch
+from urllib.error import HTTPError
 import update_data as collector
 from funding_dashboard.persistence import write_json
 
 class FailureContract(unittest.TestCase):
+    def test_access_restrictions_are_not_blindly_retried(self):
+        for status in (403,451):
+            error=HTTPError('https://example.invalid',status,'blocked',{},None)
+            with self.subTest(status=status),patch.object(collector.urllib.request,'urlopen',side_effect=error) as request,patch.object(collector.time,'sleep') as sleep:
+                with self.assertRaisesRegex(RuntimeError,'after 1 attempt'):
+                    collector.fetch_json('https://example.invalid')
+                self.assertEqual(request.call_count,1);sleep.assert_not_called()
+    def test_transient_server_error_is_retried(self):
+        response=MagicMock();response.__enter__.return_value.read.return_value=b'{}'
+        error=HTTPError('https://example.invalid',500,'server error',{},None)
+        with patch.object(collector.urllib.request,'urlopen',side_effect=[error,response]) as request,patch.object(collector.time,'sleep') as sleep:
+            self.assertEqual(collector.fetch_json('https://example.invalid'),{})
+        self.assertEqual(request.call_count,2);sleep.assert_called_once_with(collector.RETRY_BASE_DELAY)
     def test_failed_source_preserves_previous_rows_and_surfaces_failure(self):
         pair=collector.PAIRS[0]
         with tempfile.TemporaryDirectory() as temp:
