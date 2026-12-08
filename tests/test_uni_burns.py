@@ -3,6 +3,8 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock,patch
+from urllib.error import HTTPError
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('uni',ROOT/'scripts/update_uni_burns.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 NOW=dt.datetime(2026,11,4,3,tzinfo=dt.timezone.utc)
@@ -26,3 +28,12 @@ class UniCollectorTests(unittest.TestCase):
     def test_stale_or_broken_feed_rejected(self):
         with self.assertRaises(ValueError):m.build(fixture(),NOW+dt.timedelta(days=4))
         with self.assertRaises(ValueError):m.build('<html>Unavailable</html>',NOW)
+    def test_transient_server_error_is_retried(self):
+        response=MagicMock();response.__enter__.return_value.read.return_value=fixture().encode()
+        with patch.object(m,'urlopen',side_effect=[HTTPError(m.SOURCE,500,'Internal Server Error',{},None),response]) as request,patch.object(m.time,'sleep') as sleep:
+            self.assertEqual(m.fetch_source(),fixture())
+        self.assertEqual(request.call_count,2);sleep.assert_called_once_with(2)
+    def test_non_retryable_http_error_is_not_retried(self):
+        with patch.object(m,'urlopen',side_effect=HTTPError(m.SOURCE,403,'Forbidden',{},None)) as request,patch.object(m.time,'sleep') as sleep:
+            with self.assertRaises(HTTPError):m.fetch_source()
+        self.assertEqual(request.call_count,1);sleep.assert_not_called()
