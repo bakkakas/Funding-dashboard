@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T07:07:32.172728+00:00",
+  "updatedAt": "2026-12-09T05:50:21.069619+00:00",
   "timezone": "Asia/Seoul",
   "windowDays": 30,
   "sources": {
     "fed": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -132,8 +132,8 @@
       ]
     },
     "bls": {
-      "checkedAt": "2026-12-04T10:40:20.884494+00:00",
-      "status": "stale",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
+      "status": "fallback",
       "primaryError": "HTTPError",
       "provider": "TradingView economic calendar",
       "events": [
@@ -208,12 +208,24 @@
           "dateNote": "TradingView 경제 캘린더 재공표 일정 / 한국 날짜",
           "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
           "sourceProvider": "TradingView economic calendar"
+        },
+        {
+          "id": "jobs:2027-01-08",
+          "series": "jobs",
+          "name": "미국 고용보고서",
+          "date": "2027-01-08",
+          "sourceDate": "2027-01-08",
+          "startsAt": "2027-01-08T13:30:00+00:00",
+          "status": "reported",
+          "sourceUrl": "https://www.tradingview.com/economic-calendar/",
+          "dateNote": "TradingView 경제 캘린더 재공표 일정 / 한국 날짜",
+          "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
+          "sourceProvider": "TradingView economic calendar"
         }
-      ],
-      "error": "HTTPError"
+      ]
     },
     "bea": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -395,7 +407,7 @@
       ]
     },
     "ecb": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -588,7 +600,7 @@
       ]
     },
     "boj": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -715,7 +727,7 @@
       ]
     },
     "bok": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -743,7 +755,7 @@
       ]
     },
     "samsung": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -760,7 +772,7 @@
       ]
     },
     "hynix": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -777,12 +789,12 @@
       ]
     },
     "nasdaq": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": []
     },
     "elections": {
-      "checkedAt": "2026-12-08T07:07:32.172728+00:00",
+      "checkedAt": "2026-12-09T05:50:21.069619+00:00",
       "status": "ok",
       "events": [
         {
@@ -821,9 +833,7 @@
       ]
     }
   },
-  "warnings": [
-    "bls"
-  ],
+  "warnings": [],
   "events": [
     {
       "id": "cpi:2026-09-11",
@@ -836,7 +846,7 @@
       "sourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "dateNote": "Consumer Price Index",
       "sourceKey": "bls",
-      "stale": true
+      "stale": false
     },
     {
       "id": "fomc:2026-09-16",
@@ -888,7 +898,7 @@
       "sourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "dateNote": "Employment Situation",
       "sourceKey": "bls",
-      "stale": true
+      "stale": false
     },
     {
       "id": "cpi:2026-10-14",
@@ -901,7 +911,7 @@
       "sourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "dateNote": "Consumer Price Index",
       "sourceKey": "bls",
-      "stale": true
+      "stale": false
     },
     {
       "id": "bok:2026-10-22",
@@ -1007,7 +1017,7 @@
       "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "sourceProvider": "TradingView economic calendar",
       "sourceKey": "bls",
-      "stale": true
+      "stale": false
     },
     {
       "id": "pce:2026-11-25",
@@ -1048,7 +1058,7 @@
       "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "sourceProvider": "TradingView economic calendar",
       "sourceKey": "bls",
-      "stale": true
+      "stale": false
     },
     {
       "id": "cpi:2026-12-10",
@@ -1063,7 +1073,7 @@
       "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
       "sourceProvider": "TradingView economic calendar",
       "sourceKey": "bls",
-      "stale": true
+      "stale": false
     },
     {
       "id": "fomc:2026-12-09",
@@ -1115,6 +1125,21 @@
       "sourceUrl": "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics",
       "dateNote": "Personal Income and Outlays, November 2026",
       "sourceKey": "bea",
+      "stale": false
+    },
+    {
+      "id": "jobs:2027-01-08",
+      "series": "jobs",
+      "name": "미국 고용보고서",
+      "date": "2027-01-08",
+      "sourceDate": "2027-01-08",
+      "startsAt": "2027-01-08T13:30:00+00:00",
+      "status": "reported",
+      "sourceUrl": "https://www.tradingview.com/economic-calendar/",
+      "dateNote": "TradingView 경제 캘린더 재공표 일정 / 한국 날짜",
+      "originalSourceUrl": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "sourceProvider": "TradingView economic calendar",
+      "sourceKey": "bls",
       "stale": false
     },
     {
