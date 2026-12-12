@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T10:55:07.289497+00:00",
+  "updatedAt": "2026-12-12T11:10:37.015532+00:00",
   "timezone": "Asia/Seoul",
   "windowDays": 30,
   "sources": {
     "fed": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -215,7 +215,7 @@
       "error": "HTTPError"
     },
     "bea": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -397,7 +397,7 @@
       ]
     },
     "ecb": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -590,7 +590,7 @@
       ]
     },
     "boj": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -717,7 +717,7 @@
       ]
     },
     "bok": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -746,7 +746,7 @@
     },
     "samsung": {
       "checkedAt": "2026-12-11T10:55:07.289497+00:00",
-      "status": "ok",
+      "status": "stale",
       "events": [
         {
           "id": "005930:2026-10-29",
@@ -759,10 +759,11 @@
           "sourceUrl": "https://www.samsung.com/global/ir/ir-events-presentations/events/",
           "dateNote": "3Q26 Earnings Conference Call / 한국 날짜"
         }
-      ]
+      ],
+      "error": "HTTPError"
     },
     "hynix": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -779,12 +780,12 @@
       ]
     },
     "nasdaq": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": []
     },
     "elections": {
-      "checkedAt": "2026-12-11T10:55:07.289497+00:00",
+      "checkedAt": "2026-12-12T11:10:37.015532+00:00",
       "status": "ok",
       "events": [
         {
@@ -824,7 +825,8 @@
     }
   },
   "warnings": [
-    "bls"
+    "bls",
+    "samsung"
   ],
   "events": [
     {
@@ -929,7 +931,7 @@
       "sourceUrl": "https://www.samsung.com/global/ir/ir-events-presentations/events/",
       "dateNote": "3Q26 Earnings Conference Call / 한국 날짜",
       "sourceKey": "samsung",
-      "stale": false
+      "stale": true
     },
     {
       "id": "fomc:2026-10-28",
