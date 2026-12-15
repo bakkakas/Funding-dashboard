@@ -83,3 +83,56 @@ class MarketFlowTest(unittest.TestCase):
   with patch.object(m,'get',side_effect=get),patch.object(m,'collect_volume',side_effect=OSError('unavailable')):rows=m.collect('KOSPI',[old])
   self.assertEqual(rows[0]['volumeThousandShares'],248140)
   self.assertEqual(rows[0]['foreignNetKRW'],-100000000)
+ def snapshot(self,row):
+  return {'markets':{market:{'records':[m.parse_row(row)]} for market in ('KOSPI','KOSDAQ')}}
+ def test_catchup_detects_previous_day_missing_and_excludes_today(self):
+  from unittest.mock import patch
+  prior=self.row();prior['bizdate']='20261211'
+  yesterday=self.row();yesterday['bizdate']='20261214'
+  today=self.row();today['bizdate']='20261215'
+  now=m.datetime(2026,12,15,10,tzinfo=m.KST)
+  with patch.object(m,'get',return_value={'content':[today,yesterday]}):
+   self.assertTrue(m.needs_refresh(self.snapshot(prior),now))
+   self.assertFalse(m.needs_refresh(self.snapshot(yesterday),now))
+ def test_catchup_uses_source_on_weekends_holidays_and_preserves_newer_data(self):
+  from unittest.mock import patch
+  friday=self.row();friday['bizdate']='20261211'
+  with patch.object(m,'get',return_value={'content':[friday]}):
+   for day in (12,13,14):
+    self.assertFalse(m.needs_refresh(self.snapshot(friday),m.datetime(2026,12,day,10,tzinfo=m.KST)))
+   newer=self.row();newer['bizdate']='20261214'
+   self.assertFalse(m.needs_refresh(self.snapshot(newer),m.datetime(2026,12,15,10,tzinfo=m.KST)))
+ def test_catchup_detects_revised_amounts_and_missing_second_market(self):
+  from unittest.mock import patch
+  old=self.snapshot(self.row());old['markets']['KOSDAQ']['records'][0]['foreignNetKRW']=1
+  with patch.object(m,'get',return_value={'content':[self.row()]}):
+   self.assertTrue(m.needs_refresh(old))
+   old['markets']['KOSDAQ']['records']=[]
+   self.assertTrue(m.needs_refresh(old))
+ def test_catchup_source_failure_is_not_silently_current(self):
+  from unittest.mock import patch
+  with patch.object(m,'get',side_effect=OSError('upstream')):
+   with self.assertRaises(OSError):m.needs_refresh(self.snapshot(self.row()))
+  with patch.object(m,'get',return_value={'content':[]}):
+   with self.assertRaises(ValueError):m.needs_refresh(self.snapshot(self.row()))
+ def test_current_snapshot_is_byte_unchanged(self):
+  from unittest.mock import patch
+  from tempfile import TemporaryDirectory
+  import json
+  with TemporaryDirectory() as tmp:
+   p=Path(tmp)/'snapshot.json';p.write_text(json.dumps(self.snapshot(self.row())))
+   before=p.read_bytes()
+   with patch.object(m,'OUTPUT',p),patch.object(m,'get',return_value={'content':[self.row()]}),patch.object(m,'collect') as collect:
+    self.assertEqual(m.main(True),0);collect.assert_not_called()
+   self.assertEqual(p.read_bytes(),before)
+ def test_failed_market_preserves_rows_but_returns_failure(self):
+  from unittest.mock import patch
+  from tempfile import TemporaryDirectory
+  import json
+  with TemporaryDirectory() as tmp:
+   p=Path(tmp)/'snapshot.json';old=self.snapshot(self.row());p.write_text(json.dumps(old))
+   with patch.object(m,'OUTPUT',p),patch.object(m,'collect',side_effect=OSError('upstream')):
+    self.assertEqual(m.main(),1)
+   after=json.loads(p.read_text())
+   self.assertEqual(len(after['collectionWarnings']),2)
+   for market in old['markets']:self.assertEqual(after['markets'][market]['records'],old['markets'][market]['records'])
