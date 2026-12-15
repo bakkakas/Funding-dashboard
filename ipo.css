@@ -45,7 +45,7 @@
   min-width: 130px;
 }
 .ipo-table {
-  min-width: 1060px;
+  min-width: 1510px;
   width: 100%;
   border-collapse: collapse;
 }
@@ -121,6 +121,46 @@
 .ipo-tools select {
   color-scheme: dark;
 }
+.ipo-period-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 760px;
+  margin-top: 14px;
+}
+.ipo-period-controls label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: #a4b8ae;
+}
+.ipo-period-controls .field {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color-scheme: dark;
+}
+.ipo-offering-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 0;
+  border-block: 1px solid #233b30;
+}
+.ipo-offering-details dt {
+  color: #82958b;
+  font-size: 12px;
+}
+.ipo-offering-details dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+#summaryMethod,
+#periodHint {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 .ipo-dashboard .table-wrap {
   max-width: 100%;
   overflow: auto;
@@ -132,6 +172,15 @@
   min-width: 0;
 }
 @media (max-width: 650px) {
+  .ipo-period-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ipo-period-controls label:first-child {
+    grid-column: 1 / -1;
+  }
+  .ipo-offering-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .ipo-summary,
   .ipo-detail-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

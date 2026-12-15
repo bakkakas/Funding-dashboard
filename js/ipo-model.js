@@ -39,8 +39,20 @@ export function summarizeIpos(stocks, through) {
     .map((m) => m.d30Return)
     .filter(Number.isFinite)
     .sort((a, b) => a - b);
+  const average = (key) => {
+    const eligible = metrics.map((m) => m[key]).filter(Number.isFinite);
+    return {
+      count: eligible.length,
+      mean: eligible.length
+        ? eligible.reduce((a, b) => a + b, 0) / eligible.length
+        : null,
+    };
+  };
   return {
     count: stocks.length,
+    firstOpen: average("openReturn"),
+    firstClose: average("closeReturn"),
+    day30: average("d30Return"),
     mature: values.length,
     mean: values.length
       ? values.reduce((a, b) => a + b, 0) / values.length
@@ -54,6 +66,46 @@ export function summarizeIpos(stocks, through) {
       ? (100 * values.filter((v) => v > 0).length) / values.length
       : null,
   };
+}
+export function filterListingPeriod(stocks, from, to) {
+  if (!from || !to || from > to) return [];
+  return stocks.filter((s) => s.listingDate >= from && s.listingDate <= to);
+}
+export function listingPeriod(preset, windowFrom, windowTo) {
+  if (preset === "all") return { from: windowFrom, to: windowTo };
+  const months = { "1m": 1, "3m": 3, "6m": 6, "1y": 12 }[preset];
+  if (!months) return null;
+  const target = new Date(windowTo + "T00:00:00Z"),
+    day = target.getUTCDate();
+  target.setUTCDate(1);
+  target.setUTCMonth(target.getUTCMonth() - months);
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  return {
+    from: [windowFrom, target.toISOString().slice(0, 10)].sort().at(-1),
+    to: windowTo,
+  };
+}
+export function formatIpoCapital(value, language = "ko") {
+  if (!Number.isFinite(value) || value <= 0) return "—";
+  const en = language === "en",
+    unit = en ? (value >= 1e12 ? 1e12 : 1e9) : value >= 1e12 ? 1e12 : 1e8;
+  const suffix = en
+    ? unit === 1e12
+      ? "T KRW"
+      : "B KRW"
+    : unit === 1e12
+      ? "조원"
+      : "억원";
+  return (
+    new Intl.NumberFormat(en ? "en-US" : "ko-KR", {
+      maximumFractionDigits: 2,
+    }).format(value / unit) +
+    (en ? " " : "") +
+    suffix
+  );
 }
 // Auth changes invalidate in-flight responses even when the account changes twice.
 export function createPrivateLoader(read, onChange) {

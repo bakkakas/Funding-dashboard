@@ -18,7 +18,7 @@ async function rpc(name: string, args: Record<string, unknown> = {}) {
   return data;
 }
 Deno.serve(async (req) => {
-  if (req.method === "GET") return reply({ version: "ipo-private-v2" });
+  if (req.method === "GET") return reply({ version: "ipo-private-v3" });
   if (req.method !== "POST") return reply({ error: "method not allowed" }, 405);
   let claim: string | null = null;
   try {
@@ -35,9 +35,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (error || !data) throw Error("No configured private account");
     const payload = await collectIpos({ previous: data.payload });
-    const message = payload.errors.length
-      ? `${payload.errors.length} price histories could not be refreshed`
-      : null;
+    const message =
+      payload.errors.length || payload.detailErrors.length
+        ? `${payload.errors.length} price histories and ${payload.detailErrors.length} offering details need attention`
+        : null;
     const saved = await rpc("finish_ipo_refresh", {
       p_claim: claim,
       p_payload: payload,
@@ -49,6 +50,7 @@ Deno.serve(async (req) => {
         status: message ? "partial" : "ok",
         stocks: payload.stocks.length,
         failed: payload.errors.length,
+        detailFailed: payload.detailErrors.length,
       },
       message ? 207 : 200,
     );

@@ -34,9 +34,9 @@ export function parseListings(html, market, from, to) {
     excluded = [];
   let parsed = 0;
   for (const match of html.matchAll(
-    /<tr\b[^>]*onclick=["']fnDetailView\('([A-Z0-9]{5})','[^']*'\)["'][^>]*>([\s\S]*?)<\/tr>/gi,
+    /<tr\b[^>]*onclick=["']fnDetailView\('([A-Z0-9]{5})','([^']*)'\)["'][^>]*>([\s\S]*?)<\/tr>/gi,
   )) {
-    const cells = [...match[2].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(
+    const cells = [...match[3].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(
       (m) => text(m[1]),
     );
     if (cells.length < 8 || !/^\d{4}-\d{2}-\d{2}$/.test(cells[1]))
@@ -58,6 +58,7 @@ export function parseListings(html, market, from, to) {
     rows.push({
       code,
       issuerCode: match[1],
+      processId: match[2],
       name,
       market,
       listingDate,
@@ -75,6 +76,81 @@ export function parseListings(html, market, from, to) {
   if (!total || parsed !== Number(total[1].replaceAll(",", "")))
     throw Error("KIND incomplete listing response");
   return { rows, excluded, candidates: parsed };
+}
+export function offeringUrl(stock) {
+  return (
+    "https://kind.krx.co.kr/listinvstg/listcomdetail.do?" +
+    new URLSearchParams({
+      method: "searchListComPubofrDetail",
+      scrnGb: "new",
+      isurCd: stock.issuerCode,
+      bzProcsNo: stock.processId,
+    })
+  );
+}
+export function parseOffering(html, stock) {
+  const fields = new Map(
+    [
+      ...html.matchAll(
+        /<th\b[^>]*>([\s\S]*?)<\/th>\s*<td\b[^>]*>([\s\S]*?)<\/td>/gi,
+      ),
+    ].map((m) => [text(m[1]), text(m[2])]),
+  );
+  const reportedListingDate = fields.get("상장일");
+  // The offering brochure sometimes retains an earlier planned listing date.
+  // Keep the listing-universe date (also checked against first OHLC), never replace it.
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(reportedListingDate || "") ||
+    Math.abs(Date.parse(reportedListingDate) - Date.parse(stock.listingDate)) >
+      31 * 86400000 ||
+    number(fields.get("공모가격")?.match(/[\d,]+/)?.[0]) !== stock.offerPrice
+  )
+    throw Error("Offering identity or offer-price mismatch");
+  const dates = fields.get("공모청약일정")?.match(/\d{4}-\d{2}-\d{2}/g) || [];
+  const tables = [...html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)].map(
+    (m) => m[0],
+  );
+  const sharesTable = tables.find((t) => text(t).includes("발행주식수"));
+  const shares = [
+    ...(sharesTable || "").matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi),
+  ].map((m) => number(text(m[1])));
+  // Select the offering total table, NOT the similarly labelled allocation table.
+  const amountTable = tables.find((t) =>
+    /<th\b[^>]*>\s*공모금액\s*<\/th>/i.test(t),
+  );
+  const totalRow = [
+    ...(amountTable || "").matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi),
+  ]
+    .map((m) => m[0])
+    .find((t) => /<th\b[^>]*>\s*합계\s*<\/th>/i.test(t));
+  const totals = [
+    ...(totalRow || "").matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi),
+  ].map((m) => number(text(m[1])));
+  const postOfferShares = shares[1] ?? null,
+    offeredShares = totals[0] ?? null;
+  const offeringAmount =
+    /공모금액\s*\(백만원\)/.test(text(amountTable || "")) && totals[1]
+      ? totals[1] * 1e6
+      : null;
+  if (
+    offeringAmount &&
+    offeredShares &&
+    Math.abs(offeringAmount - offeredShares * stock.offerPrice) > 1e6
+  )
+    throw Error("Offering total disagrees with offer price times shares");
+  const validDates =
+    dates.length === 2 && dates[0] <= dates[1] && dates[1] <= stock.listingDate;
+  return {
+    subscriptionStart: validDates ? dates[0] : null,
+    subscriptionEnd: validDates ? dates[1] : null,
+    postOfferShares,
+    offeredShares,
+    offeringAmount,
+    offerMarketCap: postOfferShares ? postOfferShares * stock.offerPrice : null,
+    reportedListingDate,
+    listingDateDiffers: reportedListingDate !== stock.listingDate,
+    sourceUrl: offeringUrl(stock),
+  };
 }
 export function parsePrices(data, listingDate, through) {
   if (!Array.isArray(data)) throw Error("Invalid daily price response");
@@ -180,7 +256,8 @@ export async function collectIpos({
   const old = new Map((previous?.stocks || []).map((s) => [s.code, s]));
   let cursor = 0;
   const stocks = new Array(listings.length),
-    errors = [];
+    errors = [],
+    detailErrors = [];
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       while (cursor < listings.length) {
@@ -192,6 +269,50 @@ export async function collectIpos({
               (s) =>
                 s.name === stock.name && s.listingDate === stock.listingDate,
             );
+        let offering =
+          prior?.offerPrice === stock.offerPrice &&
+          prior?.listingDate === stock.listingDate &&
+          prior?.processId === stock.processId
+            ? prior.offering || null
+            : null;
+        const recentDetails =
+          offering?.version === 1 &&
+          offering?.status === "ok" &&
+          now.getTime() - Date.parse(offering.checkedAt) < 7 * 86400000 &&
+          prior.offerPrice === stock.offerPrice;
+        if (!recentDetails) {
+          try {
+            const detail = parseOffering(
+              await (await get(offeringUrl(stock), fetcher)).text(),
+              stock,
+            );
+            const complete =
+              detail.subscriptionStart &&
+              detail.subscriptionEnd &&
+              detail.offeringAmount &&
+              detail.offerMarketCap;
+            offering =
+              !complete &&
+              offering?.offeringAmount &&
+              offering?.offerMarketCap &&
+              offering?.subscriptionStart &&
+              offering?.subscriptionEnd
+                ? { ...offering, status: "stale" }
+                : {
+                    ...detail,
+                    version: 1,
+                    status: complete ? "ok" : "incomplete",
+                    checkedAt: now.toISOString(),
+                  };
+            if (!complete) detailErrors.push(stock.code);
+          } catch {
+            offering = offering
+              ? { ...offering, status: "stale" }
+              : { version: 1, status: "unavailable" };
+            detailErrors.push(stock.code);
+          }
+        }
+        stock.offering = offering;
         try {
           const byDate = new Map(
             (prior?.prices || [])
@@ -263,6 +384,7 @@ export async function collectIpos({
     candidates,
     excludedCount: excluded.length,
     errors,
+    detailErrors,
     sources: { offers: "KRX KIND", prices: "Naver Finance daily OHLC" },
     stocks: stocks.sort(
       (a, b) =>
