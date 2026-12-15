@@ -2,7 +2,7 @@ import { accountFromSession, authClient, signInWithGoogle } from './auth.js?v=1'
 
 import { setupFxTicker } from './fx-rate.js?v=2';
 
-export function setupForeignHeader({ onLanguageChange } = {}) {
+export function setupForeignHeader({ onLanguageChange, redirectPath = '/Funding-dashboard/foreign-flow.html' } = {}) {
   let lang = localStorage.getItem('fundingDashboardLanguage') === 'en' ? 'en' : 'ko';
   let auth = null;
 
@@ -60,7 +60,7 @@ export function setupForeignHeader({ onLanguageChange } = {}) {
   };
   document.getElementById('authGoogleButton').onclick = async () => {
     authStatus.textContent = lang === 'en' ? 'Opening Google sign-in…' : 'Google 로그인으로 이동 중…';
-    const { error } = await signInWithGoogle('/Funding-dashboard/foreign-flow.html');
+    const { error } = await signInWithGoogle(redirectPath);
     if (error) authStatus.textContent = error.message;
   };
   document.getElementById('authCloseButton').onclick = closeModal;

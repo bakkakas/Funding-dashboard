@@ -1,0 +1,169 @@
+.ipo-dashboard {
+  max-width: 1500px;
+}
+.ipo-access {
+  margin: 18px 0;
+  color: var(--muted, #82958b);
+}
+.ipo-access.warn {
+  color: #f5c451;
+}
+.ipo-summary,
+.ipo-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.ipo-summary strong,
+.ipo-detail-stats strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 8px;
+}
+.ipo-summary .mini {
+  margin-top: 5px;
+}
+.ipo-tools {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ipo-tools label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: #a4b8ae;
+}
+.ipo-tools label:first-child {
+  flex: 1;
+  min-width: 180px;
+}
+.ipo-tools .field {
+  width: 100%;
+  min-width: 130px;
+}
+.ipo-table {
+  min-width: 1060px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.ipo-table th,
+.ipo-table td {
+  text-align: right;
+  white-space: nowrap;
+  padding: 14px 12px;
+  border-bottom: 1px solid #233b30;
+}
+.ipo-table th:first-child,
+.ipo-table td:first-child {
+  text-align: left;
+}
+.ipo-table small {
+  display: block;
+  color: #82958b;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.ipo-table button {
+  white-space: nowrap;
+}
+.ipo-table .ipo-positive {
+  color: #ff8d92;
+}
+.ipo-table .ipo-negative {
+  color: #86b5ff;
+}
+.ipo-table .ipo-zero {
+  color: #a4b8ae;
+}
+.ipo-detail {
+  margin-top: 18px;
+  scroll-margin-top: 16px;
+}
+.ipo-chart {
+  height: 330px;
+  position: relative;
+  min-width: 0;
+}
+.ipo-detail h2 {
+  margin: 8px 0;
+}
+.ipo-links {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.ipo-links a {
+  color: #65d7b0;
+}
+.ipo-dashboard [hidden] {
+  display: none !important;
+}
+.ipo-dashboard .note {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.ipo-table .ipo-name {
+  max-width: 220px;
+  white-space: normal;
+}
+.ipo-detail-stats > div {
+  padding: 14px;
+  background: #0b1b14;
+  border: 1px solid #233b30;
+  border-radius: 12px;
+}
+.ipo-tools select {
+  color-scheme: dark;
+}
+.ipo-dashboard .table-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.ipo-dashboard .dashboard-nav {
+  flex-wrap: wrap;
+}
+.ipo-dashboard .card {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .ipo-summary,
+  .ipo-detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ipo-summary .card {
+    padding: 14px;
+  }
+  .ipo-summary strong,
+  .ipo-detail-stats strong {
+    font-size: 20px;
+  }
+  .ipo-tools {
+    gap: 10px;
+  }
+  .ipo-tools label:first-child {
+    flex-basis: 100%;
+  }
+  .ipo-tools label {
+    flex: 1;
+    min-width: 0;
+  }
+  .ipo-tools .field {
+    min-width: 0;
+  }
+  .ipo-chart {
+    height: 290px;
+  }
+  .ipo-detail .chart-head {
+    align-items: start;
+  }
+  .ipo-dashboard .header-side {
+    max-width: 100%;
+  }
+  .ipo-dashboard .header-actions {
+    flex-wrap: wrap;
+  }
+}
