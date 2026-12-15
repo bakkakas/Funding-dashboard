@@ -5,7 +5,10 @@ import {
   percent,
   summarizeIpos,
   createPrivateLoader,
-} from "./ipo-model.js?v=1";
+  filterListingPeriod,
+  listingPeriod,
+  formatIpoCapital,
+} from "./ipo-model.js?v=2";
 const $ = (id) => document.getElementById(id),
   el = (tag, value, className) => {
     const n = document.createElement(tag);
@@ -34,6 +37,11 @@ const color = (v) =>
       ? "ipo-positive"
       : "ipo-negative";
 const payload = () => state.data?.payload;
+const capital = (v) => formatIpoCapital(v, language);
+const subscription = (s) =>
+  s.offering?.subscriptionStart && s.offering?.subscriptionEnd
+    ? `${s.offering.subscriptionStart} ~ ${s.offering.subscriptionEnd}`
+    : "—";
 function metrics(s) {
   return ipoMetrics(s, payload().completedThrough);
 }
@@ -48,6 +56,8 @@ function clearDetail() {
     "detailStats",
     "detailNote",
     "detailLinks",
+    "offeringDetails",
+    "offeringNote",
   ])
     $(id).replaceChildren();
 }
@@ -62,7 +72,11 @@ function filterStocks() {
     market = $("ipoMarket").value,
     kind = $("ipoKind").value,
     sort = $("ipoSort").value;
-  const rows = (payload()?.stocks || []).filter(
+  const rows = filterListingPeriod(
+    payload()?.stocks || [],
+    $("ipoFrom").value,
+    $("ipoTo").value,
+  ).filter(
     (s) =>
       (market === "all" || s.market === market) &&
       (kind === "all" || s.kind === kind) &&
@@ -96,10 +110,22 @@ function render() {
     ["marketLabel", "시장", "Market"],
     ["kindLabel", "구분", "Type"],
     ["sortLabel", "정렬", "Sort"],
+    ["periodTitle", "조회 기간 · 상장일 기준", "Period · listing dates"],
+    ["periodPresetLabel", "기간", "Period"],
+    ["periodFromLabel", "시작일", "From"],
+    ["periodToLabel", "종료일", "To"],
   ])
     $(id).textContent = tr(ko, eng);
   $("ipoSearch").placeholder = tr("종목명 · 종목코드", "Company · ticker");
   const choices = {
+    ipoPeriod: [
+      ["최근 1개월", "Past month"],
+      ["최근 3개월", "Past 3 months"],
+      ["최근 6개월", "Past 6 months"],
+      ["최근 1년", "Past year"],
+      ["수집 기간 전체", "All collected dates"],
+      ["직접 선택", "Custom"],
+    ],
     ipoMarket: [
       ["전체 시장", "All markets"],
       ["KOSPI", "KOSPI"],
@@ -150,9 +176,30 @@ function render() {
   if (!data) {
     $("ipoRows").replaceChildren();
     $("ipoSummary").replaceChildren();
+    $("summaryMethod").textContent = "";
+    $("periodHint").textContent = "";
     clearDetail();
     return;
   }
+  if (!$("ipoFrom").value && !$("ipoTo").value) applyPeriod(false);
+  for (const id of ["ipoFrom", "ipoTo"]) {
+    $(id).min = data.from;
+    $(id).max = data.to;
+  }
+  const validPeriod =
+    $("ipoFrom").value &&
+    $("ipoTo").value &&
+    $("ipoFrom").value <= $("ipoTo").value;
+  $("periodHint").textContent = !validPeriod
+    ? tr(
+        "시작일과 종료일을 올바르게 선택해 주세요.",
+        "Choose a valid start and end date.",
+      )
+    : `${$("ipoFrom").value} ~ ${$("ipoTo").value} ${tr("상장 종목 · 수집 범위", "listings · Available range")} ${data.from} ~ ${data.to}`;
+  $("summaryMethod").textContent = tr(
+    "선택 기간에 상장한 종목의 공모가 대비 동일 비중 평균입니다. 검색·시장·구분 조건도 함께 적용하며, 각 항목의 산출 종목 수는 다를 수 있습니다. 30일 미도래·결측·가격 갱신 실패는 해당 평균에서 제외합니다.",
+    "Equal-weight average returns versus offer for listings in the selected period, also applying search/market/type filters. Each metric has its own eligible count. Not-due, missing and failed price updates are excluded.",
+  );
   const rows = filterStocks(),
     stats = summarizeIpos(rows, data.completedThrough);
   $("ipoSummary").replaceChildren(
@@ -160,22 +207,22 @@ function render() {
       [
         tr("표시 종목", "Companies shown"),
         money(stats.count),
-        tr("선택한 시장·구분 기준", "Current filters"),
+        tr("선택 기간·검색·시장·구분 기준", "Current period and filters"),
       ],
       [
-        tr("30일 평균 수익률", "Mean 30-day return"),
-        rate(stats.mean),
-        `${stats.mature}${tr("개 종목 산출", " eligible listings")}`,
+        tr("첫날 시가 평균 수익률", "Mean first-open return"),
+        rate(stats.firstOpen.mean),
+        `${stats.firstOpen.count}/${stats.count}${tr("개 종목 산출", " eligible listings")}`,
       ],
       [
-        tr("30일 중앙값", "Median 30-day return"),
-        rate(stats.median),
-        tr("공모가 대비 · 동일 비중", "Versus offer · equal weight"),
+        tr("첫날 종가 평균 수익률", "Mean first-close return"),
+        rate(stats.firstClose.mean),
+        `${stats.firstClose.count}/${stats.count}${tr("개 종목 산출", " eligible listings")}`,
       ],
       [
-        tr("30일 후 공모가 상회", "Above offer at 30 days"),
-        rate(stats.winRate),
-        tr("미도래·결측·갱신 실패 제외", "Excludes immature, missing, stale"),
+        tr("30일 종가 평균 수익률", "Mean 30-day close return"),
+        rate(stats.day30.mean),
+        `${stats.day30.count}/${stats.count}${tr("개 종목 산출", " eligible listings")}`,
       ],
     ].map(([title, value, note]) => {
       const n = el("div", null, "card");
@@ -193,7 +240,10 @@ function render() {
     ? [
         "Company",
         "Listed",
+        "Subscription dates",
         "Offer (KRW)",
+        "Total offering",
+        "Market cap at offer",
         "First open",
         "First close",
         "30 days later",
@@ -203,7 +253,10 @@ function render() {
     : [
         "종목",
         "상장일",
+        "공모일(청약기간)",
         "공모가(원)",
+        "총 공모금액",
+        "공모가 기준 시총",
         "첫날 시가",
         "첫날 종가",
         "30일 후 종가",
@@ -223,13 +276,16 @@ function render() {
         el("strong", s.name),
         el(
           "small",
-          `${s.code} · ${s.market}${s.priceStatus !== "ok" ? " · " + tr("자료 확인 필요", "Data incomplete") : ""}`,
+          `${s.code} · ${s.market}${s.priceStatus !== "ok" || s.offering?.status !== "ok" ? " · " + tr("자료 확인 필요", "Data incomplete") : ""}`,
         ),
       );
       row.append(
         name,
         el("td", s.listingDate),
+        el("td", subscription(s)),
         el("td", money(s.offerPrice)),
+        el("td", capital(s.offering?.offeringAmount)),
+        el("td", capital(s.offering?.offerMarketCap)),
         cell(m.first?.open, m.openReturn),
         cell(m.first?.close, m.closeReturn),
       );
@@ -262,19 +318,20 @@ function render() {
       "td",
       tr("조건에 맞는 종목이 없어요.", "No matching listings."),
     );
-    td.colSpan = 8;
+    td.colSpan = 11;
     const r = el("tr");
     r.append(td);
     $("ipoRows").append(r);
   }
   $("ipoMethod").textContent = tr(
-    "가격 아래 수익률은 공모가 대비입니다. 30일은 달력 기준이며 휴장일이면 이후 첫 거래일 종가를 사용하고 실제 기준일을 표시합니다. 미도래·결측은 0%가 아닙니다. 통계는 정상 수집된 종목 중 30일 가격이 있는 종목만 동일 비중으로 계산합니다.",
-    "Returns below prices are relative to the offer. 30 days means calendar days; non-trading dates use the next observed trading close, with the actual date shown. Missing/not-due is not 0%. Statistics equally weight eligible, successfully refreshed listings.",
+    "공모일은 일반 공모청약 기간입니다. 총 공모금액은 신주 모집과 구주 매출의 합계, 시총은 공모 후 발행주식 수 × 공모가로 계산한 당시 기준이며 현재 시총이 아닙니다. 가격 아래 수익률은 공모가 대비입니다. 30일은 달력 기준이며 휴장일이면 이후 첫 거래일 종가를 사용하고 실제 기준일을 표시합니다. 기간은 상장 종목을 고르는 조건이며 수익률 관찰을 종료일에서 자르지 않습니다. 미도래·결측은 0%가 아닙니다.",
+    "IPO dates mean the public subscription period. Total offering includes new and secondary shares. Market cap = post-offering shares × offer price, NOT current market cap. Returns are versus offer. D+30 uses the next observed close after a calendar-day target and shows its actual date. The period selects listings; it does not cut off subsequent return observations. Missing/not-due is not 0%.",
   );
   $("ipoSources").textContent = tr(
     "공모가·상장일: KRX KIND / 가격: Naver Finance 일별 시세. 수수료·세금·배당 재투자 미포함. 주식분할 등 권리변동이 있는 종목은 원문을 함께 확인하세요. 평일 08:30·20:30(KST) 수집. 로그인한 본인 계정에서만 볼 수 있습니다.",
     "Offer/listing: KRX KIND / Prices: Naver Finance daily data. Excludes fees, taxes and reinvested dividends. Check source records for corporate actions such as splits. Refresh: weekdays 08:30 and 20:30 KST. Available only to the assigned signed-in account.",
   );
+  if (selected && !rows.some((s) => s.code === selected)) clearDetail();
   if (selected) showDetail(selected, false);
 }
 function showDetail(code, scroll) {
@@ -310,6 +367,42 @@ function showDetail(code, scroll) {
       return d;
     }),
   );
+  const offering = s.offering || {};
+  $("offeringDetails").replaceChildren(
+    ...[
+      [tr("공모일(청약기간)", "Public subscription"), subscription(s)],
+      [tr("총 공모금액", "Total offering"), capital(offering.offeringAmount)],
+      [
+        tr("공모가 기준 시가총액", "Market cap at offer"),
+        capital(offering.offerMarketCap),
+      ],
+      [
+        tr("공모 후 발행주식 수", "Post-offering shares"),
+        money(offering.postOfferShares),
+      ],
+    ].map(([label, value]) => {
+      const block = el("div");
+      block.append(el("dt", label), el("dd", value));
+      return block;
+    }),
+  );
+  $("offeringNote").textContent =
+    tr(
+      "시가총액은 공모 후 발행주식 수 × 공모가 기준입니다. 청약일과 실제 상장일은 구분해서 표시합니다.",
+      "Market cap uses post-offering shares × offer price. Subscription and actual listing dates are shown separately.",
+    ) +
+    (offering.listingDateDiffers
+      ? tr(
+          " 공모 상세의 예정일과 차이가 있어 상장일은 신규상장 목록 기준을 적용했습니다.",
+          " The offering document retains a different planned date; the actual listing date follows the listing register.",
+        )
+      : "") +
+    (offering.status !== "ok"
+      ? tr(
+          " 일부 공모정보는 미확인 또는 갱신 지연 상태입니다.",
+          " Some offering details are unverified or stale.",
+        )
+      : "");
   chart?.destroy();
   chart = null;
   const prices = (s.prices || []).filter(
@@ -379,6 +472,11 @@ function showDetail(code, scroll) {
   $("detailLinks").replaceChildren(
     ...[
       [
+        offering.sourceUrl ||
+          `https://kind.krx.co.kr/listinvstg/listingcompany.do?method=searchListingTypeMain`,
+        tr("공모정보 원문 ↗", "Offering source ↗"),
+      ],
+      [
         `https://kind.krx.co.kr/listinvstg/listingcompany.do?method=searchListingTypeMain`,
         "KRX KIND ↗",
       ],
@@ -408,11 +506,32 @@ const loader = createPrivateLoader(
     return data;
   },
   (next) => {
+    if (next.userId !== state.userId) {
+      $("ipoFrom").value = "";
+      $("ipoTo").value = "";
+      $("ipoPeriod").value = "all";
+    }
     if (next.userId !== state.userId || !next.data) clearDetail();
     state = next;
     render();
   },
 );
+function applyPeriod(redraw = true) {
+  const data = payload();
+  if (!data) return;
+  const range = listingPeriod($("ipoPeriod").value, data.from, data.to);
+  if (range) {
+    $("ipoFrom").value = range.from;
+    $("ipoTo").value = range.to;
+  }
+  if (redraw) render();
+}
+$("ipoPeriod").onchange = () => applyPeriod();
+for (const id of ["ipoFrom", "ipoTo"])
+  $(id).onchange = () => {
+    $("ipoPeriod").value = "custom";
+    render();
+  };
 for (const id of ["ipoMarket", "ipoKind", "ipoSort"]) $(id).onchange = render;
 $("ipoSearch").oninput = render;
 $("closeDetail").onclick = clearDetail;

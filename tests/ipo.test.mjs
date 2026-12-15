@@ -5,12 +5,17 @@ import {
   percent,
   summarizeIpos,
   createPrivateLoader,
+  filterListingPeriod,
+  listingPeriod,
+  formatIpoCapital,
 } from "../js/ipo-model.js";
 import {
   collectionWindow,
   parseListings,
   parsePrices,
   collectIpos,
+  parseOffering,
+  offeringUrl,
 } from "../supabase/functions/_shared/ipo-collector.js";
 const listing = (code = "12345", offer = "10,000", day = "2026-10-01") =>
   `<tr onclick="fnDetailView('${code}','x')"><td>Example</td><td>${day}</td><td>신규상장</td><td>주권</td><td>IT</td><td>대한민국</td><td>Broker</td><td>${offer}</td></tr>`;
@@ -223,4 +228,161 @@ test("foreign issuer IDs resolve only by exact name and market; empty price resu
     }),
     /Ambiguous/,
   );
+});
+
+const offeringHtml = (day = "2026-10-01", amount = "20,000") => `<table>
+<tr><th>상장일</th><td>${day}</td><th>공모가격</th><td>10,000 원</td></tr>
+<tr><th>공모청약일정</th><td>2026-09-20 ~ 2026-09-21</td></tr></table>
+<table><tr><th>발행주식수</th><th>공모전</th><th>공모후</th></tr><tr><td>8,000,000</td><td>10,000,000</td></tr></table>
+<table><tr><th>공모금액</th><th>주식수(주)</th><th>공모금액(백만원)</th></tr>
+<tr><th>모집</th><td>1,500,000</td><td>15,000</td></tr><tr><th>매출</th><td>500,000</td><td>5,000</td></tr>
+<tr><th>합계</th><td>2,000,000</td><td>${amount}</td></tr></table>
+<table><tr><th>그룹별배정</th><th>공모금액(백만원)</th></tr><tr><th>합계</th><td>999</td><td>999</td></tr></table>`;
+const offerStock = {
+  issuerCode: "12345",
+  processId: "x",
+  listingDate: "2026-10-01",
+  offerPrice: 10000,
+};
+test("offering amounts use million KRW total including secondary shares, not allocation table or pre-offer shares", () => {
+  const r = parseOffering(offeringHtml(), offerStock);
+  assert.equal(r.offeringAmount, 20000000000);
+  assert.equal(r.offerMarketCap, 100000000000);
+  assert.equal(r.postOfferShares, 10000000);
+  assert.equal(r.offeredShares, 2000000);
+  assert.equal(r.subscriptionStart, "2026-09-20");
+  assert.equal(r.subscriptionEnd, "2026-09-21");
+  assert.equal(r.listingDateDiffers, false);
+  assert.equal(
+    new URL(offeringUrl(offerStock)).searchParams.get("bzProcsNo"),
+    "x",
+  );
+  assert.equal(
+    parseListings(page(listing()), "KOSDAQ", "2025-12-15", "2026-12-15").rows[0]
+      .processId,
+    "x",
+  );
+  assert.equal(
+    parseOffering(offeringHtml("2026-09-30"), offerStock).listingDateDiffers,
+    true,
+  );
+  assert.throws(
+    () => parseOffering(offeringHtml("2026-06-01"), offerStock),
+    /mismatch/,
+  );
+  assert.throws(
+    () => parseOffering(offeringHtml(), { ...offerStock, offerPrice: 2000 }),
+    /mismatch/,
+  );
+  assert.throws(
+    () => parseOffering(offeringHtml("2026-10-01", "2,000"), offerStock),
+    /disagrees/,
+  );
+  const missing = parseOffering(
+    "<table><th>상장일</th><td>2026-10-01</td><th>공모가격</th><td>10,000</td></table>",
+    offerStock,
+  );
+  for (const k of [
+    "subscriptionStart",
+    "subscriptionEnd",
+    "offerMarketCap",
+    "offeringAmount",
+  ])
+    assert.equal(missing[k], null);
+});
+test("cohort summaries have independent denominators and do not cut D30 at selected listing period end", () => {
+  const a = {
+    listingDate: "2026-10-01",
+    offerPrice: 100,
+    priceStatus: "ok",
+    prices: [
+      { date: "2026-10-01", open: 200, close: 50 },
+      { date: "2026-11-02", close: 120 },
+    ],
+  };
+  const b = {
+    ...a,
+    listingDate: "2026-12-10",
+    prices: [{ date: "2026-12-10", open: 100, close: 150 }],
+  };
+  const missingOpen = { ...a, prices: [{ date: "2026-10-01", close: 100 }] };
+  const r = summarizeIpos(
+    [a, b, missingOpen, { ...a, priceStatus: "stale" }],
+    "2026-12-14",
+  );
+  assert.equal(r.count, 4);
+  assert.deepEqual(r.firstOpen, { count: 2, mean: 50 });
+  assert.deepEqual(r.firstClose, { count: 3, mean: 0 });
+  assert.equal(r.day30.count, 1);
+  assert.ok(Math.abs(r.day30.mean - 20) < 1e-10);
+  const cohort = filterListingPeriod([a, b], "2026-10-01", "2026-10-01");
+  assert.equal(cohort.length, 1);
+  assert.equal(summarizeIpos(cohort, "2026-12-14").day30.count, 1);
+  assert.deepEqual(summarizeIpos([], "2026-12-14").day30, {
+    count: 0,
+    mean: null,
+  });
+  assert.equal(
+    filterListingPeriod([a, b], "2026-12-10", "2026-10-01").length,
+    0,
+  );
+  assert.equal(filterListingPeriod([a, b], "", "2026-12-15").length, 0);
+});
+test("calendar period presets clamp month ends and collection window; capital units stay explicit", () => {
+  assert.deepEqual(listingPeriod("1m", "2025-03-31", "2026-03-31"), {
+    from: "2026-02-28",
+    to: "2026-03-31",
+  });
+  assert.deepEqual(listingPeriod("1m", "2023-03-31", "2024-03-31"), {
+    from: "2024-02-29",
+    to: "2024-03-31",
+  });
+  assert.deepEqual(listingPeriod("1y", "2026-01-01", "2026-12-15"), {
+    from: "2026-01-01",
+    to: "2026-12-15",
+  });
+  assert.deepEqual(listingPeriod("all", "2025-12-15", "2026-12-15"), {
+    from: "2025-12-15",
+    to: "2026-12-15",
+  });
+  assert.equal(listingPeriod("custom", "2025-12-15", "2026-12-15"), null);
+  assert.equal(formatIpoCapital(23400000000), "234억원");
+  assert.equal(formatIpoCapital(1000000000000), "1조원");
+  assert.equal(formatIpoCapital(23400000000, "en"), "23.4 B KRW");
+  for (const v of [null, undefined, NaN, 0, -1])
+    assert.equal(formatIpoCapital(v), "—");
+});
+test("offering refresh caches complete data, preserves compatible last good on incomplete responses, and never reuses changed offer basis", async () => {
+  let detailCalls = 0,
+    detail = offeringHtml();
+  const fetcher = async (url) => {
+    if (url.includes("listcomdetail")) {
+      detailCalls++;
+      return new Response(detail);
+    }
+    if (url.includes("kind.krx"))
+      return new Response(
+        url.includes("marketType=1") ? page(listing()) : page("", 0),
+      );
+    return Response.json([
+      { localTradedAt: "2026-10-01", openPrice: 10000, closePrice: 12000 },
+    ]);
+  };
+  const now = new Date("2026-12-15T01:00:00Z");
+  const good = await collectIpos({ now, fetcher });
+  assert.equal(detailCalls, 1);
+  assert.deepEqual(good.detailErrors, []);
+  await collectIpos({ now, fetcher, previous: good });
+  assert.equal(detailCalls, 1);
+  detail =
+    "<table><th>상장일</th><td>2026-10-01</td><th>공모가격</th><td>10,000</td></table>";
+  good.stocks[0].offering.checkedAt = "2026-12-01T01:00:00Z";
+  const stale = await collectIpos({ now, fetcher, previous: good });
+  assert.deepEqual(stale.detailErrors, ["123450"]);
+  assert.equal(stale.stocks[0].offering.status, "stale");
+  assert.equal(stale.stocks[0].offering.offeringAmount, 20000000000);
+  good.stocks[0].offerPrice = 1000;
+  const changed = await collectIpos({ now, fetcher, previous: good });
+  assert.equal(changed.stocks[0].offering.offeringAmount, null);
+  assert.equal(changed.stocks[0].offering.status, "incomplete");
 });

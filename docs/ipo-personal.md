@@ -6,10 +6,11 @@
 
 - Rolling one calendar year, listing-date basis, KOSPI and KOSDAQ. KIND 신규/이전상장 rows with a confirmed positive offer price. Non-offering listings, KONEX and withdrawn offerings are not included.
 - Offer price, listing date, underwriter and industry: KRX KIND listing-company table. Parser checks declared row count and date range and refuses unexpected universe loss.
+- Offering details: KIND `searchListComPubofrDetail`, keyed by issuer and offering process. Public subscription dates are distinct from listing dates. Total offering includes new + secondary shares, converts the stated million-KRW total to KRW and checks shares × offer price within source rounding. Market cap is post-offering issued shares × offer price, not current market cap. Some offering documents retain planned listing dates; the actual listing register takes precedence and differences are flagged. Missing fields stay null. Complete details are refreshed weekly, incomplete/failed ones every run; compatible last-good details survive failures with a stale flag.
 - First-day open/close and subsequent daily closes: Naver Finance daily OHLC. All return prices use the same series; third-party IPO summary first-day closes are not mixed in. This is not a verified KRX official daily-price API feed.
 - Foreign KIND issuer IDs are resolved to a Korean ticker only by a unique exact name and matching market. SPAC and REIT rows are separated from the default company view.
 - First day must match the listing date. Calendar D+30 uses the first observed close on or after listing +30 days, showing the actual date. An additional detail statistic uses the 30th price session after listing (listing session =0). Not due and missing values are never zero-filled.
-- Returns = (price / offer -1) *100, price-only, excluding fees, taxes and reinvested dividends. Corporate actions need source review. Summary mean/median/win rate equally weight only eligible non-stale observations.
+- Returns = (price / offer -1) *100, price-only, excluding fees, taxes and reinvested dividends. Corporate actions need source review. Top summaries equally weight eligible non-stale observations independently for first open, first close and calendar D+30, each with its own denominator. All filters (inclusive listing period, market, type, search) apply; the selected period chooses the listing cohort, not the price observation cutoff. Date presets are calendar-month based and clamp to the collected one-year window. No eligible observations displays —, never 0%.
 
 ## Collection and operations
 

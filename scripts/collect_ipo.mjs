@@ -24,6 +24,7 @@ console.log(
   JSON.stringify({
     count: result.stocks.length,
     failed: result.errors.length,
+    detailFailed: result.detailErrors.length,
     candidates: result.candidates,
     excluded: result.excludedCount,
     from: result.from,
@@ -31,4 +32,4 @@ console.log(
     through: result.completedThrough,
   }),
 );
-if (result.errors.length) process.exitCode = 1;
+if (result.errors.length || result.detailErrors.length) process.exitCode = 1;

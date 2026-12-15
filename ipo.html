@@ -6,7 +6,7 @@
     <title>공모주 | Funding Board</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./styles.css?v=3" />
-    <link rel="stylesheet" href="./ipo.css?v=2" />
+    <link rel="stylesheet" href="./ipo.css?v=3" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-config.js"></script>
@@ -16,10 +16,7 @@
       <header class="header">
         <div>
           <h1 id="ipoTitle">공모주</h1>
-          <div
-            class="mini"
-            id="ipoSubtitle"
-          >
+          <div class="mini" id="ipoSubtitle">
             다시 살펴보는 상장 이후의 흐름 · 개인용
           </div>
         </div>
@@ -79,7 +76,33 @@
       </nav>
       <section class="card ipo-access" id="ipoAccess" role="status"></section>
       <div id="ipoPrivate" hidden>
+        <section class="card ipo-period" aria-labelledby="periodTitle">
+          <div id="periodTitle" class="label">조회 기간 · 상장일 기준</div>
+          <div class="ipo-period-controls">
+            <label
+              ><span id="periodPresetLabel">기간</span
+              ><select class="field" id="ipoPeriod">
+                <option value="1m">최근 1개월</option>
+                <option value="3m">최근 3개월</option>
+                <option value="6m">최근 6개월</option>
+                <option value="1y">최근 1년</option>
+                <option value="all" selected>수집 기간 전체</option>
+                <option value="custom">직접 선택</option>
+              </select></label
+            >
+            <label
+              ><span id="periodFromLabel">시작일</span
+              ><input class="field" id="ipoFrom" type="date"
+            /></label>
+            <label
+              ><span id="periodToLabel">종료일</span
+              ><input class="field" id="ipoTo" type="date"
+            /></label>
+          </div>
+          <p class="mini" id="periodHint" role="status"></p>
+        </section>
         <section class="ipo-summary" id="ipoSummary"></section>
+        <p class="mini" id="summaryMethod"></p>
         <section class="card">
           <div class="ipo-tools">
             <label
@@ -139,6 +162,8 @@
             </button>
           </div>
           <div class="ipo-detail-stats" id="detailStats"></div>
+          <dl class="ipo-offering-details" id="offeringDetails"></dl>
+          <p class="note" id="offeringNote"></p>
           <div class="ipo-chart">
             <canvas
               id="ipoChart"
@@ -187,7 +212,7 @@
         </form>
       </div>
     </div>
-    
-    <script type="module" src="./js/ipo.js?v=1"></script>
+
+    <script type="module" src="./js/ipo.js?v=2"></script>
   </body>
 </html>
