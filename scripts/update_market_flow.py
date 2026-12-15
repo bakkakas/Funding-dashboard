@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Market-wide KRX net trading amounts (KRW), not share counts. Atomic per-market refresh."""
-import json, math, time
+import argparse, json, math, time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
@@ -132,8 +132,29 @@ def collect(market,existing):
         r['volumeThousandShares']=volumes.get(day)
     return [records[k] for k in sorted(records)]
 
-def main():
+def needs_refresh(previous, now=None):
+    """Compare published daily observations, not calendar guesses (holidays included)."""
+    now=now or datetime.now(KST)
+    if previous.get('collectionWarnings'):return True
+    for market in ('KOSPI','KOSDAQ'):
+        old=previous.get('markets',{}).get(market,{}).get('records',[])
+        if not old:return True
+        payload=get('https://stock.naver.com/api/domestic/market/trend/daily?'+urlencode({
+            'tradeType':'KRX','marketType':market,'bizdate':now.strftime('%Y%m%d'),'startIdx':0,'pageSize':5}))
+        completed=[parse_row(r) for r in payload['content'] if r['bizdate']<now.strftime('%Y%m%d')]
+        if not completed:raise ValueError('No completed daily observation in source probe')
+        newest=max(completed,key=lambda r:r['date'])
+        latest=max(old,key=lambda r:r['date'])
+        # Do not replace newer saved records with a temporarily lagging source.
+        if newest['date']<latest['date']:continue
+        if any(latest.get(k)!=v for k,v in newest.items()):return True
+    return False
+
+def main(only_if_needed=False):
     previous=json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {'markets':{}}
+    if only_if_needed and not needs_refresh(previous):
+        print('Daily market history already matches the latest completed source observations.',flush=True)
+        return 0
     result={'updatedAt':datetime.now(KST).isoformat(),'source':'Naver Finance','sourceUrl':'https://stock.naver.com/market/stock/kr/trend/trader','basis':'KRX','volumeSource':'Naver index daily candle','volumeSourceUrl':'https://fchart.stock.naver.com/sise.nhn','volumeUnit':'thousand shares','tradingValueDefinition':'전체 12개 투자주체 매수금액 합계 (매도합계 대조, 백만원 반올림 오차 허용); 매수+매도 합산 아님','unit':'KRW','foreignDefinition':'9000 (외국인), 기타외국인(9001) 제외','otherCorporationDefinition':'7100 (기타법인), 원자료 직접 집계','ownershipStatus':'unavailable','markets':{}}
     warnings=[]
     for market in ('KOSPI','KOSDAQ'):
@@ -146,4 +167,8 @@ def main():
         print(market,len(rows),rows[0]['date'],rows[-1]['date'],flush=True)
     if warnings:result['collectionWarnings']=warnings
     temp=OUTPUT.with_suffix('.tmp');temp.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(OUTPUT)
-if __name__=='__main__':main()
+    return 1 if warnings else 0
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--if-needed',action='store_true',help='Probe completed source dates/values; leave unchanged snapshots untouched')
+    raise SystemExit(main(parser.parse_args().if_needed))

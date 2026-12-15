@@ -20,7 +20,7 @@ function render(){
  if(records?.length)panel=new FlowPanel($('marketFlowPanel'),{rows:records,name:market,market:true,language:lang});
  else $('marketFlowPanel').textContent=en?'Daily market history unavailable.':'시장 일별 자료를 불러오지 못했습니다.';
  $('foreignUpdatedAt').textContent=`${en?'Daily history through':'일별 자료 기준'}: ${records?.at(-1)?.date||'—'}`;
- $('marketSource').textContent=(en?'Source: Naver Finance · Daily market history checked at 20:27 KST. Today’s provisional values appear only in intraday charts.':'출처: 네이버 금융 · 일별 시장 수급은 매일 20:27에 확인합니다. 당일 잠정치는 장중 그래프에서만 표시합니다.')+(daily?.collectionWarnings?.length?(en?' · Refresh delayed; showing last good data.':' · 갱신 지연: 마지막 정상 자료 표시 중.'):'');
+ $('marketSource').textContent=(en?'Source: Naver Finance · Completed daily history is checked in the morning and evening, with intraday catch-up. Today’s provisional values appear only in intraday charts.':'출처: 네이버 금융 · 완료된 거래일 자료를 아침·저녁에 확인하고, 장중에도 전일 누락을 보충합니다. 당일 잠정치는 장중 그래프에서만 표시합니다.')+(daily?.collectionWarnings?.length?(en?' · Refresh delayed; showing last good data.':' · 갱신 지연: 마지막 정상 자료 표시 중.'):'');
 }
 function renderIntraday(){
  const en=lang==='en';
@@ -44,4 +44,11 @@ initCreditCharts(lang);
 setupForeignHeader({onLanguageChange:next=>{lang=next;renderCreditCharts(lang);render();}});
 Promise.allSettled([read('./market_flow_data.json'),read('./foreign_flow_data.json')]).then(([a,b])=>{daily=a.status==='fulfilled'?a.value:null;live=b.status==='fulfilled'?b.value:null;setCreditIndexHistory(daily);render();});
 
-setInterval(async()=>{if(document.hidden)return;try{live=await read('./foreign_flow_data.json');renderIntraday();}catch{/* Keep last successfully loaded observations. */}},60000);
+setInterval(async()=>{
+ if(document.hidden)return;
+ const [a,b]=await Promise.allSettled([read('./market_flow_data.json'),read('./foreign_flow_data.json')]);
+ if(b.status==='fulfilled')live=b.value;
+ if(a.status==='fulfilled'&&a.value.updatedAt!==daily?.updatedAt){
+  daily=a.value;setCreditIndexHistory(daily);render();
+ }else renderIntraday();
+},60000);
