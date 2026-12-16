@@ -33,7 +33,8 @@ Investor visibility and its subtotal remain shared across date/market changes.
 
 Archive writes are atomic and unchanged files are not rewritten. A failed market
 collection retains its previous observations. Invalid existing archive JSON stops
-publication rather than silently replacing history. The workflow commits both
+the archive update with an error rather than silently replacing that file. The
+workflow can still publish healthy updates before surfacing the failure. It commits both
 rolling files and the date archive/index, then requests a Pages build.
 
 A failed historical fetch clears the old curve, shows an error and offers retry.
