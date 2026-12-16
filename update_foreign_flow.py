@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
+from scripts.intraday_archive import archive_intraday
 
 START_DATE=date(2016,1,1); OUTPUT=Path(__file__).with_name('foreign_flow_data.json')
 STOCKS={'005930':'삼성전자','000660':'SK하이닉스'}
@@ -189,6 +190,8 @@ def main():
         stock['historyEnd'] = records[-1]['date']
         data['stocks'][code]=stock
     data['marketIntraday'],intraday_warnings=collect_intraday(previous_intraday)
+    # Save the previous rolling window BEFORE it expires, plus the new readings.
+    archive_intraday([previous_intraday, data['marketIntraday']])
     warnings.extend(intraday_warnings)
     if warnings: data['collectionWarnings']=warnings
     OUTPUT.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
