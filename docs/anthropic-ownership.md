@@ -47,3 +47,53 @@ byte-for-byte and JWT verification remains enabled. A real ANT request returned
 and remained marked partial. The quote is fetched live, not stored as a fallback.
 Local 1440px/390px actual-API checks passed; injected quote/ownership errors, retry,
 late issuer response, and mobile table scrolling passed separately. No account writes.
+
+## Float and lock-up extension (2026-12-17)
+
+The historical ownership snapshot above remains unchanged. A separate `liquidity`
+section uses a **different, expressly labelled reference denominator**:
+
+- Closing 8-K (filed Nov 25, Item 8.01): the Nov 20 IPO closed with 1,127,000,000
+  Class A shares, including the full 147,000,000-share additional allotment.
+  https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm
+- Prospectus full-option post-offering A 7,730,103,996 + N 5,636,538,278 =
+  13,366,642,274 economic shares. This is a reconstructed IPO/placement reference,
+  not a daily verified outstanding count. F and T each have one non-economic share.
+  The 313,253,007-share concurrent private placement is already included, not added
+  again. The Naver basic endpoint independently reports the same listed count.
+- Stock Analysis `https://stockanalysis.com/stocks/ant/statistics/` reports Float
+  1.39B (rounded, no holdings as-of supplied), observed Dec 17. Its 13.68B total
+  differs from the reference count; the discrepancy and mixed-source estimate are
+  explicit. Do not treat the derived float percentage as a precise SEC disclosure.
+- Prospectus pp318–319 provides 23 maximum-release rows. Use the rounded **Total**
+  column, not sums of rounded A/N columns. The schedule includes unissued options,
+  RSUs and convertible notes; its total exceeds issued economic shares. Never sum
+  these rows to produce future outstanding or add past releases to vendor Float.
+- Earnings-triggered dates remain conditional. Fixed 180/365-day alternatives use
+  the Nov 18 prospectus date and after-close wording (May 17 / Nov 18, 2027).
+  Detailed timing, next-trading-day rules and possible early waivers are disclosed.
+- Concurrent-placement stock is not subject to the underwriter lock-up but is
+  unregistered restricted stock. Rule 144 and registration/affiliate conditions
+  still apply; no fictitious unconditional release date is assigned.
+
+Each row shows maximum shares / fixed economic-share reference and maximum shares /
+fixed estimated Float. The latter can exceed 100%. The quote must identify stock-ant,
+USD and its price timestamp. Missing quotes leave values unavailable, not zero. Quote
+prices are never stored as fallback data. Schedule shares and ratios remain available.
+
+The displayed post-unlock market-cap scenario assumes **same price, no new issuance**:
+existing-share resale does not change total shares, so company market cap is unchanged.
+The event's shares times quote price is separately labelled released-share value, not
+company market cap. Actual option/RSU/note issuance requires additional share-count
+information; the UI does not invent a future diluted market cap or future Float.
+
+This extension only changes source data and browser code. It does not modify the
+collector, private accounts, holdings, or deployed quote function.
+
+Extension validation: 303 Node tests, 129 Python tests, 53 isolated PostgreSQL
+assertions, release-manifest/live dependency checks, module syntax and diff checks
+passed. The local 1440px/390px page used the actual quote API ($131.40 at Dec 16
+16:00 ET) and showed all 23 rows, fixed-denominator ratios and seven founder rows.
+Separate injected failures proved missing quotes suppress only money values, retry
+restores them, missing ownership cannot invent Float, and late Anthropic responses
+cannot appear on Amazon. Mobile horizontal scrolling reaches the final value column.

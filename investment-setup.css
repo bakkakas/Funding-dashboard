@@ -573,3 +573,18 @@
 .ownership-sources { overflow-wrap: anywhere; }
 .ownership-scroll-hint { display: none; }
 @media (max-width: 600px) { .ownership-major { grid-template-columns: 1fr; } .ownership-scroll-hint { display: block; } }
+
+.stock-liquidity { min-width: 0; }
+.stock-liquidity p { line-height: 1.65; overflow-wrap: anywhere; }
+.liquidity-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.liquidity-summary article, .liquidity-scenario { padding: 16px; border: 1px solid var(--line, #334155); border-radius: 14px; min-width: 0; }
+.liquidity-summary h4, .liquidity-scenario h4 { margin: 0 0 10px; }
+.liquidity-summary strong, .liquidity-scenario > strong { font-size: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.liquidity-summary p { margin: 9px 0 0; }
+.liquidity-scenario { background: rgba(101, 215, 176, .04); }
+.liquidity-table { min-width: 1060px; table-layout: fixed; }
+.liquidity-table th:first-child { width: 35%; }
+.liquidity-table td { white-space: nowrap; }
+.liquidity-table small { line-height: 1.55; color: var(--muted, #82958b); }
+.liquidity-notes { margin-top: 16px; }
+@media (max-width: 900px) { .liquidity-summary { grid-template-columns: 1fr; } }
