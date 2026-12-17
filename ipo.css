@@ -45,16 +45,87 @@
   min-width: 130px;
 }
 .ipo-table {
-  min-width: 1510px;
+  min-width: 1260px;
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
+}
+.ipo-col-name {
+  width: 144px;
+}
+.ipo-col-date {
+  width: 76px;
+}
+.ipo-col-offer {
+  width: 80px;
+}
+.ipo-col-capital {
+  width: 112px;
+}
+.ipo-col-featured {
+  width: 118px;
+}
+.ipo-col-week {
+  width: 144px;
+}
+.ipo-col-latest {
+  width: 108px;
+}
+.ipo-col-action {
+  width: 54px;
 }
 .ipo-table th,
 .ipo-table td {
   text-align: right;
   white-space: nowrap;
-  padding: 14px 12px;
+  padding: 10px 7px;
   border-bottom: 1px solid #233b30;
+  font-variant-numeric: tabular-nums;
+}
+.ipo-table th {
+  font-size: 12px;
+  color: #a4b8ae;
+  white-space: normal;
+}
+.ipo-table td {
+  font-size: 13px;
+}
+.ipo-table .ipo-date {
+  font-size: 12px;
+  padding-inline: 4px;
+  color: #a4b8ae;
+}
+.ipo-table .ipo-featured {
+  background: rgba(101, 215, 176, 0.045);
+}
+.ipo-table th.ipo-featured {
+  color: #e2f6ec;
+  font-size: 13px;
+}
+.ipo-table .ipo-featured .ipo-price {
+  font-size: 17px;
+  font-weight: 750;
+  color: #effbf5;
+}
+.ipo-table .ipo-featured .ipo-return {
+  font-size: 14px;
+  font-weight: 700;
+}
+.ipo-table .ipo-pending {
+  color: #82958b;
+}
+.ipo-table .ipo-week {
+  text-align: center;
+}
+.ipo-week svg {
+  display: block;
+  width: 128px;
+  height: 44px;
+  margin: auto;
+  color: #65d7b0;
+}
+.ipo-table .ipo-week small {
+  margin-top: 2px;
 }
 .ipo-table th:first-child,
 .ipo-table td:first-child {
@@ -68,6 +139,7 @@
 }
 .ipo-table button {
   white-space: nowrap;
+  padding: 6px 8px;
 }
 .ipo-table .ipo-positive {
   color: #ff8d92;
@@ -109,8 +181,9 @@
   overflow-wrap: anywhere;
 }
 .ipo-table .ipo-name {
-  max-width: 220px;
   white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
 }
 .ipo-detail-stats > div {
   padding: 14px;

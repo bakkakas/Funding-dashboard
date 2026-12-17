@@ -7,6 +7,53 @@ export function addDays(day, count) {
   d.setUTCDate(d.getUTCDate() + count);
   return d.toISOString().slice(0, 10);
 }
+export function shortIpoDate(day) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day || "") ? day.slice(2) : "—";
+}
+// Seven observed trading sessions INCLUDING listing day, not calendar D+7.
+// Keep a fixed seven-slot axis: partial history is never stretched to a full week.
+export function ipoWeekTrend(stock, through) {
+  const rows = [
+    ...new Map(
+      (stock.prices || [])
+        .filter((r) => r.date >= stock.listingDate && r.date <= through)
+        .map((r) => [r.date, r]),
+    ).values(),
+  ]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 7);
+  if (rows[0]?.date !== stock.listingDate)
+    return { points: [], path: "", count: 0 };
+  const values = rows
+    .map((r) => r.close)
+    .filter((v) => Number.isFinite(v) && v > 0);
+  const low = Math.min(...values),
+    high = Math.max(...values);
+  const points = rows.map((r, index) => ({
+    date: r.date,
+    close: r.close,
+    x: 4 + (120 * index) / 6,
+    y:
+      Number.isFinite(r.close) && r.close > 0
+        ? high === low
+          ? 22
+          : 4 + (36 * (high - r.close)) / (high - low)
+        : null,
+  }));
+  let connected = false;
+  const path = points
+    .map((p) => {
+      if (p.y === null) {
+        connected = false;
+        return "";
+      }
+      const command = connected ? "L" : "M";
+      connected = true;
+      return `${command}${p.x},${p.y}`;
+    })
+    .join(" ");
+  return { points, path, count: values.length };
+}
 export function ipoMetrics(stock, through) {
   const rows = [...(stock.prices || [])]
     .filter((r) => r.date >= stock.listingDate && r.date <= through)
