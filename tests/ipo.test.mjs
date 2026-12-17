@@ -8,6 +8,7 @@ import {
   filterListingPeriod,
   listingPeriod,
   formatIpoCapital,
+  ipoWeekTrend,
 } from "../js/ipo-model.js";
 import {
   collectionWindow,
@@ -17,6 +18,77 @@ import {
   parseOffering,
   offeringUrl,
 } from "../supabase/functions/_shared/ipo-collector.js";
+test("seven-session trend includes listing, skips calendar gaps, caps history and deduplicates dates", () => {
+  const dates = [
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+  ];
+  const prices = dates.map((date, i) => ({ date, close: 100 + i }));
+  const trend = ipoWeekTrend(
+    {
+      listingDate: dates[0],
+      prices: [
+        prices[2],
+        ...prices.toReversed(),
+        { date: "2026-12-02", close: 999 },
+      ],
+    },
+    "2026-12-14",
+  );
+  assert.equal(trend.count, 7);
+  assert.deepEqual(
+    trend.points.map((p) => p.date),
+    dates.slice(0, 7),
+  );
+  assert.equal(trend.points[0].x, 4);
+  assert.equal(trend.points.at(-1).x, 124);
+  assert.equal(trend.points[0].y, 40);
+  assert.equal(trend.points.at(-1).y, 4);
+});
+test("partial trend excludes future quotes and keeps its fixed seven-session axis; missing listing is not relabeled", () => {
+  const stock = {
+    listingDate: "2026-12-14",
+    prices: [
+      { date: "2026-12-14", close: 120 },
+      { date: "2026-12-15", close: 100 },
+      { date: "2026-12-16", close: 150 },
+    ],
+  };
+  const trend = ipoWeekTrend(stock, "2026-12-15");
+  assert.equal(trend.count, 2);
+  assert.equal(trend.points.at(-1).x, 24);
+  assert.equal(trend.points[0].y, 4);
+  assert.equal(trend.points[1].y, 40);
+  assert.deepEqual(
+    ipoWeekTrend({ ...stock, prices: stock.prices.slice(1) }, "2026-12-16"),
+    { points: [], path: "", count: 0 },
+  );
+});
+test("flat and single-point trends stay finite; invalid closes break the line instead of becoming zero or sliding later days forward", () => {
+  const stock = {
+    listingDate: "2026-12-14",
+    prices: [
+      { date: "2026-12-14", close: 100 },
+      { date: "2026-12-15", close: null },
+      { date: "2026-12-16", close: 100 },
+    ],
+  };
+  for (const invalid of [null, undefined, NaN, Infinity, 0, -10]) {
+    stock.prices[1].close = invalid;
+    const trend = ipoWeekTrend(stock, "2026-12-16");
+    assert.equal(trend.count, 2);
+    assert.equal(trend.path, "M4,22  M44,22");
+  }
+  const single = ipoWeekTrend(stock, "2026-12-14");
+  assert.equal(single.count, 1);
+  assert.equal(single.path, "M4,22");
+});
 const listing = (code = "12345", offer = "10,000", day = "2026-10-01") =>
   `<tr onclick="fnDetailView('${code}','x')"><td>Example</td><td>${day}</td><td>신규상장</td><td>주권</td><td>IT</td><td>대한민국</td><td>Broker</td><td>${offer}</td></tr>`;
 const page = (rows, n = 1) => rows + `전체 <em>${n}</em>건`;
