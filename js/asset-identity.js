@@ -1,5 +1,6 @@
 // Issuer identity is independent of the instrument used to value holdings.
 export const STOCKS = [
+  {id:'stock-ant',code:'ANT.O',name:'앤트로픽 (Anthropic)',symbol:'ANT',currency:'USD',market:'US',archiveAvailable:false,ownershipAvailable:true,shareholderReturnsAvailable:false,cik:'2130357',primaryListing:'Nasdaq Global Select Market · ANT (Class A)',quoteNote:'나스닥 상장 Anthropic, PBC의 Class A 보통주 · ANT / USD 기준입니다. ANT 토큰이나 무기한 선물 시세가 아닙니다.',website:'https://www.anthropic.com/',ir:'https://www.sec.gov/edgar/browse/?CIK=2130357',overview:'Claude 모델·앱·API와 Claude Code를 개발하는 인공지능 기업입니다. 공익법인(PBC)으로, 경제적 지분과 일반 의결권·이사회 선임권이 구분되는 지배구조를 갖고 있습니다.'},
   {id:'stock-nvda',code:'NVDA.O',name:'엔비디아 (NVIDIA)',symbol:'NVDA',currency:'USD',market:'US',archiveAvailable:false,ir:'https://investor.nvidia.com/'},
   {id:'stock-u',code:'U',name:'유니티 소프트웨어 (Unity Software)',symbol:'U',currency:'USD',market:'US',archiveAvailable:false,ir:'https://investors.unity.com/'},
   {id:'stock-app',code:'APP.O',name:'앱러빈 (AppLovin)',symbol:'APP',currency:'USD',market:'US',archiveAvailable:false,ir:'https://investors.applovin.com/'},
@@ -23,7 +24,7 @@ export const STOCKS = [
 export const INSTRUMENT_ALIASES = {'0193W0':'005930','0195S0':'000660','TSLL':'TSLA.O','TSLQ':'TSLA.O','NVDL':'NVDA.O','NVDU':'NVDA.O','NVDQ':'NVDA.O','AAPU':'AAPL.O','AAPD':'AAPL.O','AMZU':'AMZN.O','AMZD':'AMZN.O','GOOX':'GOOGL.O','GGLL':'GOOGL.O','GGLS':'GOOGL.O'};
 const STABLE = new Set(['USDT','USDC','USDE','SUSDE','DAI','USDS','SUSDS','FDUSD','TUSD','USDP','BUSD','FRAX','PYUSD','GUSD','LUSD','USD1','USDD','RLUSD','USDF','USD0','USDG','EURC','EURS','EURCV','EURI','USDBC','CRVUSD','DOLA','MIM','GHO','USDY','USDT0','USDC.E','USDT.E']);
 const COMMODITIES = new Set(['PAXG','XAUT','GOLD','SILVER']);
-/** @returns {{id:string,code:string,name:string,symbol:string,market:string,via:string|null,currency?:string,website?:string,overview?:string,ir?:string,cik?:string,primaryListing?:string,quoteNote?:string,archiveAvailable?:boolean}} */
+/** @returns {{id:string,code:string,name:string,symbol:string,market:string,via:string|null,currency?:string,website?:string,overview?:string,ir?:string,cik?:string,primaryListing?:string,quoteNote?:string,archiveAvailable?:boolean,ownershipAvailable?:boolean,shareholderReturnsAvailable?:boolean}} */
 export function canonicalStock(code, name='') {
  code=String(code||'').replace(/^NAVER:/,'');
  const base=INSTRUMENT_ALIASES[code]||INSTRUMENT_ALIASES[code.replace(/\.[A-Z]+$/,'')]||code;

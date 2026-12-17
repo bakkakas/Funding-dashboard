@@ -554,3 +554,22 @@
 .header>div:first-child{flex-shrink:0}
 .header-side,.header-market-row,.header-actions{max-width:100%;min-width:0}
 @media(max-width:600px){.fx-ticker{white-space:normal;overflow-wrap:anywhere}.header-actions #loginButton{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+
+/* Sourced ownership snapshots: capital, share class and control are distinct. */
+.stock-ownership { min-width: 0; }
+.stock-ownership > h4 { margin: 24px 0 10px; }
+.ownership-basis { line-height: 1.65; }
+.ownership-major, .ownership-governance { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.ownership-major article, .ownership-governance article { padding: 16px; border: 1px solid var(--line, #334155); border-radius: 14px; min-width: 0; }
+.ownership-major h4, .ownership-governance h4 { margin: 0 0 10px; }
+.ownership-major p, .ownership-governance p { margin: 8px 0 0; }
+.ownership-percent { font-size: 30px; font-variant-numeric: tabular-nums; }
+.ownership-governance { grid-template-columns: 1fr; }
+.ownership-table-scroll { max-width: 100%; overflow-x: auto; margin: 12px 0; }
+.ownership-table { width: 100%; min-width: 570px; border-collapse: collapse; font-size: 13px; }
+.ownership-table th, .ownership-table td { padding: 12px 10px; border-bottom: 1px solid var(--line, #334155); text-align: right; font-variant-numeric: tabular-nums; }
+.ownership-table th:first-child { text-align: left; }
+.ownership-table small { display: block; font-size: 11px; font-weight: 400; margin-top: 4px; }
+.ownership-sources { overflow-wrap: anywhere; }
+.ownership-scroll-hint { display: none; }
+@media (max-width: 600px) { .ownership-major { grid-template-columns: 1fr; } .ownership-scroll-hint { display: block; } }
