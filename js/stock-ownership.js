@@ -1,4 +1,5 @@
 import {safeUrl} from './research-data.js?v=1';
+import {renderLiquidity} from './stock-liquidity.js?v=1';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = value => new Intl.NumberFormat('ko-KR').format(value);
@@ -30,11 +31,11 @@ export async function loadOwnership(issuer, fetchImpl = fetch) {
   }
 }
 
-export function renderOwnership(data) {
+export function renderOwnership(data, quote = null) {
   if (!data) return '';
   if (data.unavailable) return '<section class="card stock-ownership" data-board-block="stock-ownership" data-board-label="지분구조"><h3>지분구조 · 주요 주주</h3><p role="status">주주 자료를 불러오지 못했어요. 페이지를 새로고침하면 다시 조회합니다.</p></section>';
   const e = escape;
-  return `<section class="card stock-ownership" data-board-block="stock-ownership" data-board-label="지분구조 · 주요 주주">
+  return `${renderLiquidity(data.liquidity, quote)}<section class="card stock-ownership" data-board-block="stock-ownership" data-board-label="지분구조 · 주요 주주">
     <div class="eyebrow">OWNERSHIP & GOVERNANCE</div><h3>${e(data.title)}</h3>
     <p class="data-note">공시 기준 ${e(data.asOf)} · 원문 확인 ${e(data.checkedAt)}</p>
     <p class="ownership-basis">${e(data.basis)}</p><p class="stock-notice">${e(data.notice)}</p>
