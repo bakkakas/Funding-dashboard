@@ -15,6 +15,7 @@ test('Yahoo pairs matching history columns and preserves original DKK and select
  const rows=yahooEarnings(fixture('yahoo-earnings.html'));assert.equal(rows.length,4);
  assert.equal(rows[0].period,'2026-06-30');assert.equal(rows[0].metrics[0].estimate,4.98);assert.equal(rows[0].metrics[0].actual,6.18);assert.equal(rows[0].metrics[0].unit,'DKK / 주');assert.equal(rows[0].basis,'조정 EPS (Normalized)');
  const gaap=fixture('yahoo-earnings.html').replace(/\schecked/g,'').replace('value="gaap"','checked value="gaap"');assert.equal(yahooEarnings(gaap)[0].basis,'GAAP EPS');
+ const tabs=fixture('yahoo-earnings.html').replace(/<input\b[^>]*value="gaap"[^>]*>/,'<button role="tab" id="tab-gaap" aria-selected="true">GAAP</button>').replace(/<input\b[^>]*value="nongaap"[^>]*>/,'<button role="tab" id="tab-nongaap" aria-selected="false">Normalized</button>');assert.equal(yahooEarnings(tabs)[0].basis,'GAAP EPS');
  assert.throws(()=>yahooEarnings(fixture('yahoo-earnings.html').replace('Currency in DKK','Currency unknown')),/currency/);
  assert.throws(()=>yahooEarnings('<html>Rate limited</html>'),/not provided/);
 });
