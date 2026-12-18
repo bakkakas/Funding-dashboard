@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17T01:47:27.675077+00:00",
+  "updatedAt": "2026-12-18T00:38:04.783652+00:00",
   "timezone": "Asia/Seoul",
   "windowDays": 30,
   "sources": {
     "fed": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
         {
@@ -121,7 +121,7 @@
       ]
     },
     "bls": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "fallback",
       "primaryError": "HTTPError",
       "provider": "TradingView economic calendar",
@@ -216,7 +216,7 @@
       ]
     },
     "bea": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
         {
@@ -398,20 +398,9 @@
       ]
     },
     "ecb": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
-        {
-          "id": "ecb:2026-12-17",
-          "series": "ecb",
-          "name": "ECB 금리 결정",
-          "date": "2026-12-17",
-          "sourceDate": "2026-12-17",
-          "startsAt": null,
-          "status": "confirmed",
-          "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
-          "dateNote": "통화정책 회의 최종일"
-        },
         {
           "id": "ecb:2027-02-04",
           "series": "ecb",
@@ -591,20 +580,9 @@
       ]
     },
     "boj": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
-        {
-          "id": "boj:2026-09-18",
-          "series": "boj",
-          "name": "BOJ 금리 결정",
-          "date": "2026-09-18",
-          "sourceDate": "2026-09-18",
-          "startsAt": null,
-          "status": "confirmed",
-          "sourceUrl": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
-          "dateNote": "금융정책결정회의 최종일 / 발표 시각 미정"
-        },
         {
           "id": "boj:2026-10-30",
           "series": "boj",
@@ -718,7 +696,7 @@
       ]
     },
     "bok": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
         {
@@ -747,7 +725,7 @@
     },
     "samsung": {
       "checkedAt": "2026-12-17T01:47:27.675077+00:00",
-      "status": "ok",
+      "status": "stale",
       "events": [
         {
           "id": "005930:2026-10-29",
@@ -760,10 +738,11 @@
           "sourceUrl": "https://www.samsung.com/global/ir/ir-events-presentations/events/",
           "dateNote": "3Q26 Earnings Conference Call / 한국 날짜"
         }
-      ]
+      ],
+      "error": "HTTPError"
     },
     "hynix": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
         {
@@ -781,11 +760,12 @@
     },
     "nasdaq": {
       "checkedAt": "2026-12-17T01:47:27.675077+00:00",
-      "status": "ok",
-      "events": []
+      "status": "stale",
+      "events": [],
+      "error": "TimeoutError"
     },
     "elections": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
+      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
       "status": "ok",
       "events": [
         {
@@ -824,21 +804,11 @@
       ]
     }
   },
-  "warnings": [],
+  "warnings": [
+    "samsung",
+    "nasdaq"
+  ],
   "events": [
-    {
-      "id": "boj:2026-09-18",
-      "series": "boj",
-      "name": "BOJ 금리 결정",
-      "date": "2026-09-18",
-      "sourceDate": "2026-09-18",
-      "startsAt": null,
-      "status": "confirmed",
-      "sourceUrl": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
-      "dateNote": "금융정책결정회의 최종일 / 발표 시각 미정",
-      "sourceKey": "boj",
-      "stale": false
-    },
     {
       "id": "pce:2026-09-30",
       "series": "pce",
@@ -915,7 +885,7 @@
       "sourceUrl": "https://www.samsung.com/global/ir/ir-events-presentations/events/",
       "dateNote": "3Q26 Earnings Conference Call / 한국 날짜",
       "sourceKey": "samsung",
-      "stale": false
+      "stale": true
     },
     {
       "id": "fomc:2026-10-28",
@@ -1051,19 +1021,6 @@
       "sourceUrl": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
       "dateNote": "금리 결정·기자회견 일정 / 한국 날짜",
       "sourceKey": "fed",
-      "stale": false
-    },
-    {
-      "id": "ecb:2026-12-17",
-      "series": "ecb",
-      "name": "ECB 금리 결정",
-      "date": "2026-12-17",
-      "sourceDate": "2026-12-17",
-      "startsAt": null,
-      "status": "confirmed",
-      "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
-      "dateNote": "통화정책 회의 최종일",
-      "sourceKey": "ecb",
       "stale": false
     },
     {
