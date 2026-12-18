@@ -29,8 +29,9 @@ export function yahooEarnings(html) {
   const section = html.match(/<section\b[^>]*data-testid="earningsHistory"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   if (!section) throw Error('Earnings history not provided');
   const currency = clean(section).match(/Currency in ([A-Z]{3})\b/)?.[1];
-  const toggle = [...section.matchAll(/<input\b[^>]*>/g)].map(m=>m[0]).find(t=>/\bchecked\b/.test(t));
-  const basis = toggle?.match(/value="(gaap|nongaap)"/)?.[1];
+  const selectedInput = [...section.matchAll(/<input\b[^>]*>/g)].map(m=>m[0]).find(t=>/\bchecked\b/.test(t));
+  const selectedTab = [...section.matchAll(/<button\b[^>]*>/g)].map(m=>m[0]).find(t=>/\brole="tab"/.test(t) && /\baria-selected="true"/.test(t));
+  const basis = selectedInput?.match(/value="(gaap|nongaap)"/)?.[1] || selectedTab?.match(/id="tab-(gaap|nongaap)"/)?.[1];
   if (!currency || !basis) throw Error('Earnings basis or currency unavailable');
   const headers = [...section.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(m => clean(m[1]));
   const rows = [...section.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(c => clean(c[1])));
