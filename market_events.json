@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T00:38:04.783652+00:00",
+  "updatedAt": "2026-12-19T00:31:38.861525+00:00",
   "timezone": "Asia/Seoul",
   "windowDays": 30,
   "sources": {
     "fed": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -121,7 +121,7 @@
       ]
     },
     "bls": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "fallback",
       "primaryError": "HTTPError",
       "provider": "TradingView economic calendar",
@@ -216,7 +216,7 @@
       ]
     },
     "bea": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -398,7 +398,7 @@
       ]
     },
     "ecb": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -462,17 +462,6 @@
           "name": "ECB 금리 결정",
           "date": "2027-09-09",
           "sourceDate": "2027-09-09",
-          "startsAt": null,
-          "status": "confirmed",
-          "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
-          "dateNote": "통화정책 회의 최종일"
-        },
-        {
-          "id": "ecb:2027-10-28",
-          "series": "ecb",
-          "name": "ECB 금리 결정",
-          "date": "2027-10-28",
-          "sourceDate": "2027-10-28",
           "startsAt": null,
           "status": "confirmed",
           "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
@@ -580,7 +569,7 @@
       ]
     },
     "boj": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -696,7 +685,7 @@
       ]
     },
     "bok": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -724,8 +713,8 @@
       ]
     },
     "samsung": {
-      "checkedAt": "2026-12-17T01:47:27.675077+00:00",
-      "status": "stale",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
+      "status": "ok",
       "events": [
         {
           "id": "005930:2026-10-29",
@@ -738,11 +727,10 @@
           "sourceUrl": "https://www.samsung.com/global/ir/ir-events-presentations/events/",
           "dateNote": "3Q26 Earnings Conference Call / 한국 날짜"
         }
-      ],
-      "error": "HTTPError"
+      ]
     },
     "hynix": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -765,7 +753,7 @@
       "error": "TimeoutError"
     },
     "elections": {
-      "checkedAt": "2026-12-18T00:38:04.783652+00:00",
+      "checkedAt": "2026-12-19T00:31:38.861525+00:00",
       "status": "ok",
       "events": [
         {
@@ -805,7 +793,6 @@
     }
   },
   "warnings": [
-    "samsung",
     "nasdaq"
   ],
   "events": [
@@ -885,7 +872,7 @@
       "sourceUrl": "https://www.samsung.com/global/ir/ir-events-presentations/events/",
       "dateNote": "3Q26 Earnings Conference Call / 한국 날짜",
       "sourceKey": "samsung",
-      "stale": true
+      "stale": false
     },
     {
       "id": "fomc:2026-10-28",
@@ -1428,19 +1415,6 @@
       "sourceUrl": "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics",
       "dateNote": "Personal Income and Outlays, August 2027",
       "sourceKey": "bea",
-      "stale": false
-    },
-    {
-      "id": "ecb:2027-10-28",
-      "series": "ecb",
-      "name": "ECB 금리 결정",
-      "date": "2027-10-28",
-      "sourceDate": "2027-10-28",
-      "startsAt": null,
-      "status": "confirmed",
-      "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
-      "dateNote": "통화정책 회의 최종일",
-      "sourceKey": "ecb",
       "stale": false
     },
     {
