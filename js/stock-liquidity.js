@@ -70,6 +70,10 @@ export function validateLiquidity(data) {
       (event.date !== null && !dayPattern.test(event.date))
     )
       throw Error("Invalid unlock event");
+    if (event.releaseAt != null &&
+        (!event.date || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(event.releaseAt) ||
+         !Number.isFinite(Date.parse(event.releaseAt)) || event.releaseAt.slice(0, 10) !== event.date))
+      throw Error("Invalid unlock time");
     ids.add(event.id);
   }
   return data;
@@ -105,10 +109,40 @@ export function liquidityMetrics(data, quote = null) {
         floatPercent: (event.maxShares / data.floatEstimate) * 100,
         releaseValue: price === null ? null : event.maxShares * price,
         projectedFloat: projected ? projectedFloat : null,
+        projectedFloatPercent: projected ? (projectedFloat / data.economicShares) * 100 : null,
         projectedFloatValue: projected && price !== null ? projectedFloat * price : null,
       };
     }),
   };
+}
+
+// Count calendar days in the schedule's market timezone, independently of the
+// quote/snapshot date and the viewer's timezone. Only dated releases are timed.
+export function nextUnlock(data, now = new Date()) {
+  validateLiquidity(data);
+  const instant = new Date(now);
+  if (!Number.isFinite(+instant)) throw Error("Invalid countdown time");
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(instant);
+  const part = (name) => parts.find((p) => p.type === name).value;
+  const today = `${part("year")}-${part("month")}-${part("day")}`;
+  const event = data.events.filter((row) => row.date &&
+    (row.releaseAt ? Date.parse(row.releaseAt) > +instant : row.date >= today))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.releaseAt || "").localeCompare(b.releaseAt || ""))[0];
+  return event ? {
+    ...event,
+    days: Math.round((Date.parse(`${event.date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000),
+    capitalPercent: (event.maxShares / data.economicShares) * 100,
+  } : null;
+}
+
+export function renderLiquiditySummary(data, now = new Date()) {
+  let m, next;
+  try { m = liquidityMetrics(data); next = nextUnlock(data, now); } catch {}
+  return `<div class="stock-float-ratio"><small>현재 유통 비율 · 추정</small><strong>${m ? pct(m.floatPercent) : "미제공"}</strong><small>전체 주식 대비${m ? ` · ${e(data.floatObservedAt)} 유통량` : ""}</small></div>
+    <div class="stock-next-unlock"><small>다음 언락까지 · 날짜 지정</small><strong>${m ? (next ? (next.days === 0 ? "D-DAY" : `D-${next.days}`) : "일정 미정") : "미제공"}</strong><small>${next ? e(next.timing) : (m ? "남은 일정은 실적 발표 연동" : "언락 자료 미제공")}</small></div>
+    <div class="stock-next-unlock-ratio"><small>다음 언락 · 전체 주식 대비</small><strong>${next ? pct(next.capitalPercent) : "—"}</strong><small>${next ? `약 ${n(next.maxShares)}주` : ""}</small></div>`;
 }
 
 export function renderLiquidity(data, quote = null) {
@@ -129,8 +163,8 @@ export function renderLiquidity(data, quote = null) {
     <div class="liquidity-schedule-heading"><h4>일정별 해제 수량 · 누적 유통 시가총액</h4><span class="liquidity-reference-price">기준 가격 <strong>${m.price === null ? "미제공" : `$${n(m.price)}`}</strong></span></div>
     <p class="data-note liquidity-price">${m.price === null ? "시세 미제공" : `시세 기준 ${e(quote.asOf)}`}</p>
     <p class="data-note">${e(data.floatObservedAt)} 추정 유통량에 이후 최대 해제량을 표 순서대로 더한 가정입니다. 옵션·전환증권 포함, 전량 유통·동일 주가 기준.</p>
-    <p class="data-note ownership-scroll-hint">표를 좌우로 밀면 누적 유통량과 시가총액을 볼 수 있어요.</p>
-    <div class="ownership-table-scroll" tabindex="0" role="region" aria-label="언락 일정 표 · 가로 스크롤"><table class="ownership-table liquidity-table"><thead><tr><th scope="col">해제 일정 · 미국 동부시간</th><th scope="col">최대 해제 수량</th><th scope="col">전체 주식 대비</th><th scope="col">기준 유통량 대비</th><th scope="col">해제 물량 가치</th><th scope="col">누적 유통량 · 가정</th><th scope="col">누적 유통 시가총액 · 가정</th></tr></thead><tbody>${m.events.map((row) => `<tr data-unlock-id="${e(row.id)}"><th scope="row">${e(row.timing)}</th><td>약 ${n(row.maxShares)}주</td><td>${pct(row.capitalPercent)}</td><td>${pct(row.floatPercent)}</td><td>${formatLiquidityUsd(row.releaseValue)}</td><td>${row.projectedFloat === null ? "—" : `약 ${n(row.projectedFloat)}주`}</td><td class="liquidity-cumulative-value"><strong>${row.projectedFloat === null ? "—" : formatCumulativeUsd(row.projectedFloatValue)}</strong></td></tr>`).join("")}</tbody></table></div>
+    <p class="data-note ownership-scroll-hint">표를 좌우로 밀면 누적 유통량·비율과 시가총액을 볼 수 있어요.</p>
+    <div class="ownership-table-scroll" tabindex="0" role="region" aria-label="언락 일정 표 · 가로 스크롤"><table class="ownership-table liquidity-table"><thead><tr><th scope="col">해제 일정 · 미국 동부시간</th><th scope="col">최대 해제 수량</th><th scope="col">전체 주식 대비</th><th scope="col">기준 유통량 대비</th><th scope="col">해제 물량 가치</th><th scope="col">누적 유통량 · 가정</th><th scope="col">누적 유통 비율<br>전체 주식 대비 · 가정</th><th scope="col">누적 유통 시가총액 · 가정</th></tr></thead><tbody>${m.events.map((row) => `<tr data-unlock-id="${e(row.id)}"><th scope="row">${e(row.timing)}</th><td>약 ${n(row.maxShares)}주</td><td>${pct(row.capitalPercent)}</td><td>${pct(row.floatPercent)}</td><td>${formatLiquidityUsd(row.releaseValue)}</td><td>${row.projectedFloat === null ? "—" : `약 ${n(row.projectedFloat)}주`}</td><td class="liquidity-cumulative-ratio"><strong>${row.projectedFloatPercent === null ? "—" : pct(row.projectedFloatPercent)}</strong></td><td class="liquidity-cumulative-value"><strong>${row.projectedFloat === null ? "—" : formatCumulativeUsd(row.projectedFloatValue)}</strong></td></tr>`).join("")}</tbody></table></div>
     <details class="stock-report liquidity-notes"><summary>계산 기준·출처</summary>
       <p>누적 유통량 = 기준 유통량 ${n(data.floatEstimate)}주 + 기준일 이후 해당 행까지의 최대 해제 수량. 기준일 이전 일정의 누적 값은 —로 표시합니다. 실적 연동 일정은 날짜 확정 전까지 공시 표 순서로 계산합니다.</p>
       <p>유통량은 업체의 반올림 추정치이며 보유 기준일은 미공개입니다. 전체 주식 ${n(data.economicShares)}주는 IPO 완료 기준 Class A+N 합계이며, 경제적 권리 없는 F·T는 제외합니다. 업체 표기 전체 주식 ${n(data.floatProviderTotal)}주와는 기준이 다릅니다.</p>

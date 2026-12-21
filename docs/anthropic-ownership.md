@@ -113,3 +113,17 @@ passed. The local 1440px/390px page used the actual quote API ($131.40 at Dec 16
 Separate injected failures proved missing quotes suppress only money values, retry
 restores them, missing ownership cannot invent Float, and late Anthropic responses
 cannot appear on Amazon. Mobile horizontal scrolling reaches the final value column.
+
+## Hero float and next-release metrics (2026-12-21)
+
+ANT replaces the foreign-ownership card with estimated float / economic shares,
+plus the next dated release countdown and that release / economic shares. The
+countdown uses the current America/New_York calendar date, not the quote timestamp
+or float observation date. Explicit 06:00 ET releases advance at the stated instant;
+the visible summary refreshes each minute and stops when the issuer/view changes.
+Dates dependent on earnings announcements do not receive invented countdowns.
+
+Schedule cumulative float percentage uses the same projected quantity already shown
+in each row divided by the fixed economic-share reference. Past baseline rows stay
+blank and the full-release scenario may exceed 100% because it includes unissued
+awards/convertibles. No quantities, price calculations or denominator were changed.
