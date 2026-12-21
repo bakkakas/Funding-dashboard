@@ -67,8 +67,8 @@ section uses a **different, expressly labelled reference denominator**:
   explicit. Do not treat the derived float percentage as a precise SEC disclosure.
 - Prospectus pp318–319 provides 23 maximum-release rows. Use the rounded **Total**
   column, not sums of rounded A/N columns. The schedule includes unissued options,
-  RSUs and convertible notes; its total exceeds issued economic shares. Never sum
-  these rows to produce future outstanding or add past releases to vendor Float.
+  RSUs and convertible notes; its total exceeds issued economic shares. Never present their sum as actual outstanding or add past releases to vendor Float.
+  A separately labelled maximum-release scenario may accumulate future tranches.
 - Earnings-triggered dates remain conditional. Fixed 180/365-day alternatives use
   the Nov 18 prospectus date and after-close wording (May 17 / Nov 18, 2027).
   Detailed timing, next-trading-day rules and possible early waivers are disclosed.
@@ -81,11 +81,27 @@ fixed estimated Float. The latter can exceed 100%. The quote must identify stock
 USD and its price timestamp. Missing quotes leave values unavailable, not zero. Quote
 prices are never stored as fallback data. Schedule shares and ratios remain available.
 
-The displayed post-unlock market-cap scenario assumes **same price, no new issuance**:
-existing-share resale does not change total shares, so company market cap is unchanged.
-The event's shares times quote price is separately labelled released-share value, not
-company market cap. Actual option/RSU/note issuance requires additional share-count
-information; the UI does not invent a future diluted market cap or future Float.
+## Float capitalization display (2026-12-21)
+
+ANT's hero now uses **estimated Float × fetched USD price**, labelled 유통 시가총액.
+Its KRW conversion uses that same unrounded value. Other issuers keep their provider
+market cap. An unavailable float snapshot never falls back to full-company market
+cap. No quoted price or new share count is stored by this change.
+
+The schedule retains release values and adds cumulative projected float plus its
+current-price capitalization. Start at the 2026-12-17 observed float of 1.39B and
+add maximum tranches AFTER that date, including the displayed row, in disclosed
+**table order**. Conditional dates stay conditional; this is an explicitly labelled
+full-release scenario (including options/RSUs/notes), not calendar-ordered actual
+future float. It may exceed the historical issued-share reference. Keep both the
+full-capital and current-float percentage denominators fixed. Past rows have — for
+cumulative values: they are not added to the current baseline or reverse-estimated.
+For example Jan5: 1.693B; Jan19: 2.046B; Feb2: 2.399B. Every row uses the same fetched
+quote and timestamp, not a predicted price for the event. Missing quotes retain the
+share-count scenario but not money values. Updating floatObservedAt moves the cutoff.
+
+Repeated sale-status caveats and the old unchanged-total-cap scenario are removed.
+Keep one short scenario explanation, calculation labels and source links.
 
 This extension only changes source data and browser code. It does not modify the
 collector, private accounts, holdings, or deployed quote function.
