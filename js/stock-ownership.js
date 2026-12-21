@@ -1,5 +1,5 @@
 import {safeUrl} from './research-data.js?v=1';
-import {renderLiquidity} from './stock-liquidity.js?v=4';
+import {renderLiquidity} from './stock-liquidity.js?v=5';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = value => new Intl.NumberFormat('ko-KR').format(value);

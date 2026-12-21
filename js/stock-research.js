@@ -1,5 +1,5 @@
-import {liquidityMetrics,formatLiquidityUsd,renderLiquiditySummary} from './stock-liquidity.js?v=4';
-import {loadOwnership, renderOwnership} from './stock-ownership.js?v=5';
+import {liquidityMetrics,formatLiquidityUsd,formatLiquidityShares,renderLiquiditySummary} from './stock-liquidity.js?v=5';
+import {loadOwnership, renderOwnership} from './stock-ownership.js?v=6';
 import {parseUsdMarketCap,formatMarketCapKrw,loadMarketCapFx} from './market-cap-krw.js?v=1';
 import {mountStockFlow} from './flow-panel.js?v=7';
 import { loadShareholderReturns, renderShareholderReturns, dividendStats } from './shareholder-returns.js?v=1';
@@ -16,7 +16,7 @@ export function stockMarketCap(quote, ownership) {
  if(quote.issuer?.id!=='stock-ant')return {label:'시가총액 · 제공처 표기',value:parseUsdMarketCap(quote.marketCap),text:quote.marketCap||'미제공',basis:''};
  let m=null;
  try{if(ownership?.issuerId==='stock-ant')m=liquidityMetrics(ownership.liquidity,quote);}catch{}
- return {label:'유통 시가총액 · 추정',value:m?.floatValue??null,text:m?formatLiquidityUsd(m.floatValue):'미제공',basis:m?`약 ${n(ownership.liquidity.floatEstimate)}주 × 현재가 · ${ownership.liquidity.floatObservedAt} 유통량 확인`:''};
+ return {label:'유통 시가총액 · 추정',value:m?.floatValue??null,text:m?formatLiquidityUsd(m.floatValue):'미제공',basis:m?`${formatLiquidityShares(ownership.liquidity.floatEstimate)} × 현재가 · ${ownership.liquidity.floatObservedAt} 유통량 확인`:''};
 }
 export class StockResearch {
  constructor(db,host,onIssuer=()=>{}){host.dataset.boardGroup="stock-sections";this.db=db;this.host=host;this.onIssuer=onIssuer;this.version=0;}
