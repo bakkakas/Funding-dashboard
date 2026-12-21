@@ -1,5 +1,5 @@
-import {liquidityMetrics,formatLiquidityUsd} from './stock-liquidity.js?v=2';
-import {loadOwnership, renderOwnership} from './stock-ownership.js?v=3';
+import {liquidityMetrics,formatLiquidityUsd} from './stock-liquidity.js?v=3';
+import {loadOwnership, renderOwnership} from './stock-ownership.js?v=4';
 import {parseUsdMarketCap,formatMarketCapKrw,loadMarketCapFx} from './market-cap-krw.js?v=1';
 import {mountStockFlow} from './flow-panel.js?v=7';
 import { loadShareholderReturns, renderShareholderReturns, dividendStats } from './shareholder-returns.js?v=1';

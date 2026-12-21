@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   liquidityMetrics,
+  formatCumulativeUsd,
   renderLiquidity,
   validateLiquidity,
 } from "../js/stock-liquidity.js";
@@ -152,8 +153,23 @@ test("concise table shows cumulative values with scenario basis, not repetitive 
  const html=renderLiquidity(data,quote);
  assert.match(html,/누적 유통 시가총액 · 가정/);
  assert.match(html,/1,693,000,000주/);
- assert.match(html,/2,224.6억/);
+ assert.match(html,/\$222.460 B/);
+ assert.match(html,/기준 가격 <strong>\$131.4<\/strong>/);
  assert.match(html,/최대 해제량을 표 순서대로/);
  for(const removed of ['확인일 기준 예정일 경과','실제 매도','공시상 예정일','신주 발행 없음 가정'])
   assert.ok(!html.includes(removed),removed);
+});
+
+test("cumulative market-cap display uses three decimal places in USD B/T without altering raw calculations", () => {
+ assert.equal(formatCumulativeUsd(4908000000000),'$4.908 T');
+ assert.equal(formatCumulativeUsd(262533510000),'$262.534 B');
+ assert.equal(formatCumulativeUsd(999999000000),'$999.999 B');
+ assert.equal(formatCumulativeUsd(1000000000000),'$1.000 T');
+ assert.equal(formatCumulativeUsd(1000000000001),'$1.000 T');
+ assert.equal(formatCumulativeUsd(0),'$0.000 B');
+ assert.equal(formatCumulativeUsd(-0),'$0.000 B');
+ for(const invalid of [null,undefined,NaN,Infinity,-1])assert.equal(formatCumulativeUsd(invalid),'시세 미제공');
+ const raw=liquidityMetrics(data,quote).events[2].projectedFloatValue;
+ assert.equal(raw,1693000000*131.4);
+ assert.match(renderLiquidity(data,null),/기준 가격 <strong>미제공/);
 });
