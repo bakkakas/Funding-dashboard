@@ -17,6 +17,12 @@ export const formatLiquidityUsd = (value) =>
     : value >= 1e12
       ? `약 $${n(value / 1e12)}조`
       : `약 $${n(value / 1e8)}억`;
+// Display only; all share and currency calculations keep their raw values.
+export const formatCumulativeUsd = (value) => {
+  if (!Number.isFinite(value) || value < 0) return "시세 미제공";
+  const unit = value >= 1e12 ? "T" : "B";
+  return `$${(value / (unit === "T" ? 1e12 : 1e9)).toFixed(3)} ${unit}`;
+};
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validateLiquidity(data) {
@@ -120,11 +126,11 @@ export function renderLiquidity(data, quote = null) {
       <article><h4>유통주식 수 · 추정</h4><strong>약 ${n(data.floatEstimate)}주</strong><p>전체 주식의 <b>${pct(m.floatPercent)}</b></p><p class="data-note">${e(data.floatObservedAt)} 확인 · Stock Analysis</p></article>
       <article><h4>전체 주식 수 · 기준</h4><strong>${n(data.economicShares)}주</strong><p>Class A + Class N</p><p class="data-note">${e(data.shareBasisDate)} IPO·추가 배정 반영</p></article>
     </div>
-    <p class="data-note liquidity-price">${m.price === null ? "시세 미제공" : `계산 가격 $${n(m.price)} · 시세 기준 ${e(quote.asOf)}`}</p>
-    <h4>일정별 해제 수량 · 누적 유통 시가총액</h4>
+    <div class="liquidity-schedule-heading"><h4>일정별 해제 수량 · 누적 유통 시가총액</h4><span class="liquidity-reference-price">기준 가격 <strong>${m.price === null ? "미제공" : `$${n(m.price)}`}</strong></span></div>
+    <p class="data-note liquidity-price">${m.price === null ? "시세 미제공" : `시세 기준 ${e(quote.asOf)}`}</p>
     <p class="data-note">${e(data.floatObservedAt)} 추정 유통량에 이후 최대 해제량을 표 순서대로 더한 가정입니다. 옵션·전환증권 포함, 전량 유통·동일 주가 기준.</p>
     <p class="data-note ownership-scroll-hint">표를 좌우로 밀면 누적 유통량과 시가총액을 볼 수 있어요.</p>
-    <div class="ownership-table-scroll" tabindex="0" role="region" aria-label="언락 일정 표 · 가로 스크롤"><table class="ownership-table liquidity-table"><thead><tr><th scope="col">해제 일정 · 미국 동부시간</th><th scope="col">최대 해제 수량</th><th scope="col">전체 주식 대비</th><th scope="col">기준 유통량 대비</th><th scope="col">해제 물량 가치</th><th scope="col">누적 유통량 · 가정</th><th scope="col">누적 유통 시가총액 · 가정</th></tr></thead><tbody>${m.events.map((row) => `<tr data-unlock-id="${e(row.id)}"><th scope="row">${e(row.timing)}</th><td>약 ${n(row.maxShares)}주</td><td>${pct(row.capitalPercent)}</td><td>${pct(row.floatPercent)}</td><td>${formatLiquidityUsd(row.releaseValue)}</td><td>${row.projectedFloat === null ? "—" : `약 ${n(row.projectedFloat)}주`}</td><td class="liquidity-cumulative-value"><strong>${row.projectedFloat === null ? "—" : formatLiquidityUsd(row.projectedFloatValue)}</strong></td></tr>`).join("")}</tbody></table></div>
+    <div class="ownership-table-scroll" tabindex="0" role="region" aria-label="언락 일정 표 · 가로 스크롤"><table class="ownership-table liquidity-table"><thead><tr><th scope="col">해제 일정 · 미국 동부시간</th><th scope="col">최대 해제 수량</th><th scope="col">전체 주식 대비</th><th scope="col">기준 유통량 대비</th><th scope="col">해제 물량 가치</th><th scope="col">누적 유통량 · 가정</th><th scope="col">누적 유통 시가총액 · 가정</th></tr></thead><tbody>${m.events.map((row) => `<tr data-unlock-id="${e(row.id)}"><th scope="row">${e(row.timing)}</th><td>약 ${n(row.maxShares)}주</td><td>${pct(row.capitalPercent)}</td><td>${pct(row.floatPercent)}</td><td>${formatLiquidityUsd(row.releaseValue)}</td><td>${row.projectedFloat === null ? "—" : `약 ${n(row.projectedFloat)}주`}</td><td class="liquidity-cumulative-value"><strong>${row.projectedFloat === null ? "—" : formatCumulativeUsd(row.projectedFloatValue)}</strong></td></tr>`).join("")}</tbody></table></div>
     <details class="stock-report liquidity-notes"><summary>계산 기준·출처</summary>
       <p>누적 유통량 = 기준 유통량 ${n(data.floatEstimate)}주 + 기준일 이후 해당 행까지의 최대 해제 수량. 기준일 이전 일정의 누적 값은 —로 표시합니다. 실적 연동 일정은 날짜 확정 전까지 공시 표 순서로 계산합니다.</p>
       <p>유통량은 업체의 반올림 추정치이며 보유 기준일은 미공개입니다. 전체 주식 ${n(data.economicShares)}주는 IPO 완료 기준 Class A+N 합계이며, 경제적 권리 없는 F·T는 제외합니다. 업체 표기 전체 주식 ${n(data.floatProviderTotal)}주와는 기준이 다릅니다.</p>
