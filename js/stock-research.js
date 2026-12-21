@@ -1,4 +1,5 @@
-import {loadOwnership, renderOwnership} from './stock-ownership.js?v=2';
+import {liquidityMetrics,formatLiquidityUsd} from './stock-liquidity.js?v=2';
+import {loadOwnership, renderOwnership} from './stock-ownership.js?v=3';
 import {parseUsdMarketCap,formatMarketCapKrw,loadMarketCapFx} from './market-cap-krw.js?v=1';
 import {mountStockFlow} from './flow-panel.js?v=7';
 import { loadShareholderReturns, renderShareholderReturns, dividendStats } from './shareholder-returns.js?v=1';
@@ -9,6 +10,14 @@ export const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&a
 const e=escapeText,n=v=>v==null?'미제공':new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(v);
 const link=(url,label)=>safeUrl(url)?`<a href="${e(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>`:e(label);
 const change=v=>v==null?'미제공':`${v>0?'+':''}${n(v)}%`;
+// ANT deliberately uses estimated float capitalization, never the provider's
+// full-company cap as a fallback when the float snapshot cannot be loaded.
+export function stockMarketCap(quote, ownership) {
+ if(quote.issuer?.id!=='stock-ant')return {label:'시가총액 · 제공처 표기',value:parseUsdMarketCap(quote.marketCap),text:quote.marketCap||'미제공',basis:''};
+ let m=null;
+ try{if(ownership?.issuerId==='stock-ant')m=liquidityMetrics(ownership.liquidity,quote);}catch{}
+ return {label:'유통 시가총액 · 추정',value:m?.floatValue??null,text:m?formatLiquidityUsd(m.floatValue):'미제공',basis:m?`약 ${n(ownership.liquidity.floatEstimate)}주 × 현재가 · ${ownership.liquidity.floatObservedAt} 유통량 확인`:''};
+}
 export class StockResearch {
  constructor(db,host,onIssuer=()=>{}){host.dataset.boardGroup="stock-sections";this.db=db;this.host=host;this.onIssuer=onIssuer;this.version=0;}
  cancel(){this.flowPanel?.destroy();this.flowPanel=null;this.version++;this.host.hidden=true;}
@@ -27,16 +36,16 @@ export class StockResearch {
    data.annualRecords=comparisonRecords(annualCache,null,fundamentals?.annual);
    data.annualQuarters=annualCache?.quarters||[];data.annualUnit=annualCache?.financialUnit||data.financialUnit;data.annualAsOf=annualCache?.asOf;data.fiscalYearEnd=annualCache?.fiscalYearEnd;
    data.shareholderReturns=returns;this.ownership=ownership;
-   data.marketCapFx=parseUsdMarketCap(data.marketCap)!==null?await loadMarketCapFx():null;
+   data.marketCapFx=stockMarketCap(data,ownership).value!==null?await loadMarketCapFx():null;
    if(version!==this.version)return;
    this.data=data;this.archive=archive;this.onIssuer(data.issuer);this.render(via);document.title=`${data.issuer.name} · 투자 셋업`;
   }catch{await ownershipRequest;if(version!==this.version)return;this.host.innerHTML='<section class="card"><p data-board-text="copy-stock-research-1">기업 자료를 불러오지 못했어요. 기존 투자 메모는 위에서 별도로 확인할 수 있어요.</p><button class="chip" type="button">다시 시도</button></section>';this.host.insertAdjacentHTML('beforeend',renderOwnership(ownership));this.host.querySelector('button').onclick=()=>this.show(issuer,via);}
  }
  render(via){
   this.flowPanel?.destroy();this.flowPanel=null;
-  const d=this.data,s=d.issuer,changes=d.changes||{},stamp=d.asOf||'기준일 미제공',usdCap=parseUsdMarketCap(d.marketCap),krwCap=formatMarketCapKrw(usdCap,d.marketCapFx?.rate);
-  const fxNote=d.marketCapFx?`${d.marketCapFx.label} USD/KRW ${n(d.marketCapFx.rate)} · ${new Date(d.marketCapFx.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} KST · 제공처 USD 표기액 기준 환산`:'';
-  this.host.innerHTML=`<header class="card stock-hero" data-board-block="stock-hero" data-board-label="주식 요약"><div class="eyebrow">EQUITY RESEARCH</div><div class="stock-company-heading">${safeUrl(s.logo)?`<img class="stock-company-logo" src="${e(safeUrl(s.logo))}" alt="${e(s.name)} 로고">`:""}<h2>${e(s.name)} <small>${e(s.symbol)}</small></h2></div>${via?`<p class="stock-notice">${e(via)} → ${e(s.name)} 기초종목 분석입니다. 레버리지·ETF 수익률과 다릅니다.</p>`:''}${s.quoteNote?`<p class="stock-notice">${e(s.quoteNote)}</p>`:''}<nav class="stock-links">${link(d.source,'시세 원문')} ${link(s.ir||s.website,'기업 IR')} ${link(s.website,'기업 홈페이지')}</nav><div class="stock-stats"><div><small>현재가 · ${e(s.currency)}</small><strong>${n(d.price)} <em class="market-change ${changes.d1>0?'positive':changes.d1<0?'negative':'neutral'}">${changes.d1==null?'':`(${change(changes.d1)} · 전일)`}</em></strong></div><div><small data-board-text="copy-stock-research-2">시가총액 · 제공처 표기</small><strong>${e(d.marketCap||'미제공')}${usdCap!==null?` <span class="market-cap-krw" title="${e(fxNote)}">(${krwCap?'약 '+e(krwCap):'원화 환산 미제공'})</span>`:''}</strong>${krwCap?`<small class="market-cap-fx" title="${e(fxNote)}">USD/KRW ${n(d.marketCapFx.rate)}<br>${e(d.marketCapFx.label)} · ${new Date(d.marketCapFx.at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit'})}</small>`:''}</div><div><small data-board-text="copy-stock-research-3">외국인 지분율</small><strong>${d.foreign?n(d.foreign.value)+'%':'미제공'}</strong><small>${e(d.foreign?.asOf||d.foreignNote)}</small></div></div><div class="stock-returns">${[['1D',changes.d1],['7D',changes.d7?.value],['30D',changes.d30?.value],['1Y',changes.y1?.value]].map(([label,value])=>`<div><small>${label}</small><strong class="${value>0?'positive':value<0?'negative':''}">${change(value)}</strong></div>`).join('')}</div><p class="data-note">시세 기준 ${e(stamp)} · 7D/30D/1Y: 7/30/365일 전 또는 직전 거래일 종가 대비. 배당 재투자 수익률 아님. 제공처 가격조정 기준에 따릅니다.</p>${d.partial?.length?`<p class="stock-notice">일부 자료 조회 실패: ${e(d.partial.join(', '))}. 미제공을 0으로 처리하지 않습니다.</p>`:''}</header>
+  const d=this.data,s=d.issuer,changes=d.changes||{},stamp=d.asOf||'기준일 미제공',cap=stockMarketCap(d,this.ownership),usdCap=cap.value,krwCap=formatMarketCapKrw(usdCap,d.marketCapFx?.rate);
+  const fxNote=d.marketCapFx?`${d.marketCapFx.label} USD/KRW ${n(d.marketCapFx.rate)} · ${new Date(d.marketCapFx.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} KST · ${s.id==='stock-ant'?'유통 시가총액':'제공처 USD 표기액'} 기준 환산`:'';
+  this.host.innerHTML=`<header class="card stock-hero" data-board-block="stock-hero" data-board-label="주식 요약"><div class="eyebrow">EQUITY RESEARCH</div><div class="stock-company-heading">${safeUrl(s.logo)?`<img class="stock-company-logo" src="${e(safeUrl(s.logo))}" alt="${e(s.name)} 로고">`:""}<h2>${e(s.name)} <small>${e(s.symbol)}</small></h2></div>${via?`<p class="stock-notice">${e(via)} → ${e(s.name)} 기초종목 분석입니다. 레버리지·ETF 수익률과 다릅니다.</p>`:''}${s.quoteNote?`<p class="stock-notice">${e(s.quoteNote)}</p>`:''}<nav class="stock-links">${link(d.source,'시세 원문')} ${link(s.ir||s.website,'기업 IR')} ${link(s.website,'기업 홈페이지')}</nav><div class="stock-stats"><div><small>현재가 · ${e(s.currency)}</small><strong>${n(d.price)} <em class="market-change ${changes.d1>0?'positive':changes.d1<0?'negative':'neutral'}">${changes.d1==null?'':`(${change(changes.d1)} · 전일)`}</em></strong></div><div><small${s.id==='stock-ant'?'':' data-board-text="copy-stock-research-2"'}>${e(cap.label)}</small><strong>${e(cap.text)}${usdCap!==null?` <span class="market-cap-krw" title="${e(fxNote)}">(${krwCap?'약 '+e(krwCap):'원화 환산 미제공'})</span>`:''}</strong>${cap.basis?`<small class="market-cap-basis">${e(cap.basis)}</small>`:''}${krwCap?`<small class="market-cap-fx" title="${e(fxNote)}">USD/KRW ${n(d.marketCapFx.rate)}<br>${e(d.marketCapFx.label)} · ${new Date(d.marketCapFx.at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit'})}</small>`:''}</div><div><small data-board-text="copy-stock-research-3">외국인 지분율</small><strong>${d.foreign?n(d.foreign.value)+'%':'미제공'}</strong><small>${e(d.foreign?.asOf||d.foreignNote)}</small></div></div><div class="stock-returns">${[['1D',changes.d1],['7D',changes.d7?.value],['30D',changes.d30?.value],['1Y',changes.y1?.value]].map(([label,value])=>`<div><small>${label}</small><strong class="${value>0?'positive':value<0?'negative':''}">${change(value)}</strong></div>`).join('')}</div><p class="data-note">시세 기준 ${e(stamp)} · 7D/30D/1Y: 7/30/365일 전 또는 직전 거래일 종가 대비. 배당 재투자 수익률 아님. 제공처 가격조정 기준에 따릅니다.</p>${d.partial?.length?`<p class="stock-notice">일부 자료 조회 실패: ${e(d.partial.join(', '))}. 미제공을 0으로 처리하지 않습니다.</p>`:''}</header>
 
   ${renderOwnership(this.ownership, d)}
   <section class="card" id="stockEarnings" data-board-block="stock-earnings" data-board-label="예상 대비 실적"></section>
