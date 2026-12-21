@@ -587,12 +587,28 @@
 .liquidity-schedule-heading h4 { margin: 0; }
 .liquidity-reference-price { font-size: 13px; color: var(--muted, #82958b); white-space: nowrap; }
 .liquidity-reference-price strong { color: var(--text); font-variant-numeric: tabular-nums; }
-.liquidity-table { min-width: 1480px; table-layout: fixed; }
-.liquidity-table th:first-child { width: 24%; }
-.liquidity-table th:nth-child(3), .liquidity-table th:nth-child(4) { width: 8%; }
-.liquidity-cumulative-value strong { font-size: 15px; }
-.liquidity-table td { white-space: nowrap; }
-.liquidity-table small { line-height: 1.55; color: var(--muted, #82958b); }
+.liquidity-schedule { container-type: inline-size; margin: 12px 0; min-width: 0; }
+.liquidity-table { min-width: 0; table-layout: fixed; font-size: 12px; }
+.liquidity-table th, .liquidity-table td { padding: 9px 5px; vertical-align: middle; overflow-wrap: anywhere; }
+.liquidity-table th:first-child { width: 25%; line-height: 1.5; }
+.liquidity-table th:nth-child(3), .liquidity-table th:nth-child(4), .liquidity-table th:nth-child(7) { width: 8%; }
+.liquidity-table th:last-child { width: 13%; }
+.liquidity-cell-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.liquidity-cumulative-value .liquidity-cell-value, .liquidity-cumulative-ratio .liquidity-cell-value { font-weight: 700; }
+.liquidity-table small { line-height: 1.4; color: var(--muted, #82958b); margin-top: 2px; }
+.liquidity-cell-label { display: none; }
+/* Narrow panels keep every field visible, without horizontal scrolling. */
+@container (max-width: 760px) {
+ .liquidity-table, .liquidity-table tbody { display: block; width: 100%; }
+ .liquidity-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .liquidity-table tbody { display: grid; gap: 10px; }
+ .liquidity-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+ .liquidity-table tbody th:first-child { grid-column: 1/-1; width: auto; padding: 10px; background: #10261b; }
+ .liquidity-table td { display: grid; gap: 4px; padding: 8px 10px; text-align: left; min-width: 0; }
+ .liquidity-cell-label { display: block; color: var(--muted, #82958b); font-size: 11px; line-height: 1.4; }
+ .liquidity-cell-value { font-size: 13px; }
+ .liquidity-cumulative-value { grid-column: 1/-1; }
+}
 .liquidity-notes { margin-top: 16px; }
 @media (max-width: 900px) { .liquidity-summary { grid-template-columns: 1fr; } }
 

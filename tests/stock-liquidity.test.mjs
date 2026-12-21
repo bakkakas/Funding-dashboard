@@ -6,6 +6,7 @@ import {
   nextUnlock,
   renderLiquiditySummary,
   formatCumulativeUsd,
+  formatLiquidityShares,
   renderLiquidity,
   validateLiquidity,
 } from "../js/stock-liquidity.js";
@@ -155,12 +156,12 @@ test("refreshing the float baseline excludes releases on or before that snapshot
 });
 test("concise table shows cumulative values with scenario basis, not repetitive sale-status caveats", () => {
  const html=renderLiquidity(data,quote);
- assert.match(html,/누적 유통 시가총액 · 가정/);
- assert.match(html,/1,693,000,000주/);
+ assert.match(html,/누적 유통 시총/);
+ assert.match(html,/16.93억주/);
  assert.match(html,/\$222.460 B/);
  assert.match(html,/기준 가격 <strong>\$131.4<\/strong>/);
- assert.match(html,/최대 해제량을 표 순서대로/);
- for(const removed of ['확인일 기준 예정일 경과','실제 매도','공시상 예정일','신주 발행 없음 가정'])
+ assert.match(html,/이후 최대 해제량/);
+ for(const removed of ['확인일 기준 예정일 경과','실제 매도','공시상 예정일','약 ', '가정'])
   assert.ok(!html.includes(removed),removed);
 });
 
@@ -187,10 +188,10 @@ test("next unlock uses the actual NY calendar date, not the quote or float obser
  assert.equal(nextUnlock(data,'2026-12-22T00:30:00+09:00').days,15);
  assert.equal(nextUnlock(data,'2026-12-22T05:00:00Z').days,14);
  const summary=renderLiquiditySummary(data,'2026-12-21T23:48:36+09:00');
- assert.match(summary,/약 10.4%/);
+ assert.match(summary,/10.4%/);
  assert.match(summary,/D-15/);
- assert.match(summary,/약 2.27%/);
- assert.match(summary,/303,000,000주/);
+ assert.match(summary,/2.27%/);
+ assert.match(summary,/3.03억주/);
  assert.match(summary,/전체 주식 대비/);
  assert.ok(!summary.includes('외국인'));
 });
@@ -231,4 +232,22 @@ test("unavailable liquidity is not a zero float or a countdown, and malformed ti
   assert.throws(()=>validateLiquidity(invalid));
  }
  assert.throws(()=>nextUnlock(data,'bad'));
+});
+
+
+test("compact share units round only their display, never the quantities used by ratios or valuations", () => {
+ assert.equal(formatLiquidityShares(300000000),'3억주');
+ assert.equal(formatLiquidityShares(303000000),'3.03억주');
+ assert.equal(formatLiquidityShares(1693000000),'16.93억주');
+ assert.equal(formatLiquidityShares(13366642274),'133.67억주');
+ assert.equal(formatLiquidityShares(100000000),'1억주');
+ assert.equal(formatLiquidityShares(99990000),'9,999만주');
+ assert.equal(formatLiquidityShares(10000),'1만주');
+ assert.equal(formatLiquidityShares(9999),'9,999주');
+ assert.equal(formatLiquidityShares(-0),'0주');
+ for(const invalid of [null,undefined,NaN,Infinity,-1])assert.equal(formatLiquidityShares(invalid),'미제공');
+ const raw=liquidityMetrics(data,quote).events[2];
+ assert.equal(raw.projectedFloat,1693000000);
+ assert.equal(raw.projectedFloatPercent,1693000000 / data.economicShares * 100);
+ assert.equal(raw.projectedFloatValue,1693000000 * quote.price);
 });
