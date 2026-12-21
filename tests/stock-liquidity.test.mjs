@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   liquidityMetrics,
+  nextUnlock,
+  renderLiquiditySummary,
   formatCumulativeUsd,
   renderLiquidity,
   validateLiquidity,
@@ -41,6 +43,7 @@ test("unlock ratios keep fixed denominators; cumulative float starts after the o
   assert.equal(next.releaseValue, 303000000 * 131.4);
   assert.equal(m.totalValue, 13366642274 * 131.4);
   assert.equal(m.events[0].projectedFloat, null);
+  assert.equal(m.events[0].projectedFloatPercent, null);
   assert.equal(m.events[1].projectedFloatValue, null);
   assert.equal(next.projectedFloat, 1693000000);
   assert.equal(next.projectedFloatValue, 1693000000 * 131.4);
@@ -51,6 +54,7 @@ test("unlock ratios keep fixed denominators; cumulative float starts after the o
   for(const row of m.events.slice(2)) {
     cumulative += row.maxShares;
     assert.equal(row.projectedFloat, cumulative);
+    assert.equal(row.projectedFloatPercent, cumulative / data.economicShares * 100);
     assert.equal(row.projectedFloatValue, cumulative * quote.price);
   }
   // Maximum-release scenario includes unissued securities; never silently cap it
@@ -172,4 +176,59 @@ test("cumulative market-cap display uses three decimal places in USD B/T without
  const raw=liquidityMetrics(data,quote).events[2].projectedFloatValue;
  assert.equal(raw,1693000000*131.4);
  assert.match(renderLiquidity(data,null),/기준 가격 <strong>미제공/);
+});
+
+
+test("next unlock uses the actual NY calendar date, not the quote or float observation date", () => {
+ const first=nextUnlock(data,'2026-12-21T23:48:36+09:00');
+ assert.equal(first.id,'2027-01-05');
+ assert.equal(first.days,15);
+ assert.equal(first.capitalPercent,303000000 / data.economicShares * 100);
+ assert.equal(nextUnlock(data,'2026-12-22T00:30:00+09:00').days,15);
+ assert.equal(nextUnlock(data,'2026-12-22T05:00:00Z').days,14);
+ const summary=renderLiquiditySummary(data,'2026-12-21T23:48:36+09:00');
+ assert.match(summary,/약 10.4%/);
+ assert.match(summary,/D-15/);
+ assert.match(summary,/약 2.27%/);
+ assert.match(summary,/303,000,000주/);
+ assert.match(summary,/전체 주식 대비/);
+ assert.ok(!summary.includes('외국인'));
+});
+test("exact 06:00 ET boundary advances to the next dated release and handles D-day", () => {
+ assert.equal(nextUnlock(data,'2027-01-05T10:59:59Z').id,'2027-01-05');
+ assert.equal(nextUnlock(data,'2027-01-05T10:59:59Z').days,0);
+ assert.match(renderLiquiditySummary(data,'2027-01-05T10:59:59Z'),/D-DAY/);
+ const next=nextUnlock(data,'2027-01-05T11:00:00Z');
+ assert.equal(next.id,'2027-01-19');
+ assert.equal(next.days,14);
+ assert.equal(next.capitalPercent,353000000 / data.economicShares * 100);
+ assert.equal(nextUnlock(data,'2026-12-15T11:00:00Z').id,'2027-01-05');
+});
+test("conditional earnings dates never become an invented countdown after dated releases end", () => {
+ assert.equal(nextUnlock(data,'2027-02-02T11:00:00Z'),null);
+ const html=renderLiquiditySummary(data,'2027-02-03T00:00:00Z');
+ assert.match(html,/일정 미정/);
+ assert.match(html,/실적 발표 연동/);
+ assert.ok(!html.includes('D-'));
+ assert.ok(!html.includes('1,700,000,000'));
+});
+test("NY calendar-day countdown ignores DST hours and sorts dated releases without changing table order", () => {
+ const fixture=structuredClone(data);
+ fixture.events=[{id:'late',date:'2027-03-15',releaseAt:'2027-03-15T06:00:00-04:00',timing:'later',maxShares:100},
+ {id:'early',date:'2027-03-14',releaseAt:'2027-03-14T06:00:00-04:00',timing:'earlier',maxShares:100}];
+ assert.equal(nextUnlock(fixture,'2027-03-13T23:30:00-05:00').id,'early');
+ assert.equal(nextUnlock(fixture,'2027-03-13T23:30:00-05:00').days,1);
+ assert.deepEqual(fixture.events.map(x=>x.id),['late','early']);
+});
+test("unavailable liquidity is not a zero float or a countdown, and malformed timestamps are rejected", () => {
+ for(const missing of [null,{}, {...data,economicShares:1}]){
+  const html=renderLiquiditySummary(missing);
+  assert.match(html,/미제공/);
+  assert.ok(!html.includes('0%')&&!html.includes('D-'));
+ }
+ for(const releaseAt of ['2027-01-05T06:00:00','bad','2027-01-06T06:00:00-05:00']){
+  const invalid=structuredClone(data);invalid.events[2].releaseAt=releaseAt;
+  assert.throws(()=>validateLiquidity(invalid));
+ }
+ assert.throws(()=>nextUnlock(data,'bad'));
 });

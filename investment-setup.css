@@ -587,11 +587,24 @@
 .liquidity-schedule-heading h4 { margin: 0; }
 .liquidity-reference-price { font-size: 13px; color: var(--muted, #82958b); white-space: nowrap; }
 .liquidity-reference-price strong { color: var(--text); font-variant-numeric: tabular-nums; }
-.liquidity-table { min-width: 1320px; table-layout: fixed; }
-.liquidity-table th:first-child { width: 26%; }
+.liquidity-table { min-width: 1480px; table-layout: fixed; }
+.liquidity-table th:first-child { width: 24%; }
 .liquidity-table th:nth-child(3), .liquidity-table th:nth-child(4) { width: 8%; }
 .liquidity-cumulative-value strong { font-size: 15px; }
 .liquidity-table td { white-space: nowrap; }
 .liquidity-table small { line-height: 1.55; color: var(--muted, #82958b); }
 .liquidity-notes { margin-top: 16px; }
 @media (max-width: 900px) { .liquidity-summary { grid-template-columns: 1fr; } }
+
+/* ANT: price/cap above, float and next-release metrics together. */
+.stock-stats-ant{grid-template-columns:repeat(6,minmax(0,1fr))}
+.stock-stats-ant>div:not(.stock-supply-stats){grid-column:span 3}
+.stock-stats-ant>.stock-supply-stats{display:contents}
+.stock-supply-stats>div{display:grid;gap:3px;grid-column:span 2;background:#10261b;border:1px solid #284633;border-radius:10px;padding:8px 10px;min-width:0}
+.liquidity-cumulative-ratio{background:rgba(88,195,145,.06)}
+.liquidity-cumulative-ratio strong{color:#c6f3d9}
+@media(max-width:640px){
+ .stock-stats-ant{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stock-stats-ant>div:not(.stock-supply-stats),.stock-supply-stats>div{grid-column:span 1}
+ .stock-supply-stats>.stock-float-ratio{grid-column:span 2}
+}
