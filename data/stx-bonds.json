@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T12:01:41.660296+00:00",
+  "updatedAt": "2026-12-22T19:36:41.993547+00:00",
   "source": "https://explorer.hiro.so/staking/bonds?chain=mainnet",
-  "sourceAsOf": "2026-12-22T12:01:41.568000+00:00",
-  "bitcoinHeight": 981170,
+  "sourceAsOf": "2026-12-22T19:36:41.932000+00:00",
+  "bitcoinHeight": 981214,
   "bonds": [
     {
       "index": 1,
@@ -41,8 +41,8 @@
           "pox_cycle": 155,
           "time": null,
           "time_iso": null,
-          "projected_time": 1804194311,
-          "projected_time_iso": "2027-03-04T21:05:11.000Z"
+          "projected_time": 1804192226,
+          "projected_time_iso": "2027-03-04T20:30:26.000Z"
         }
       },
       "balances": {
@@ -98,8 +98,8 @@
           "pox_cycle": 157,
           "time": null,
           "time_iso": null,
-          "projected_time": 1806714311,
-          "projected_time_iso": "2027-04-03T01:05:11.000Z"
+          "projected_time": 1806712226,
+          "projected_time_iso": "2027-04-03T00:30:26.000Z"
         }
       },
       "balances": {
@@ -155,8 +155,8 @@
           "pox_cycle": 159,
           "time": null,
           "time_iso": null,
-          "projected_time": 1809234311,
-          "projected_time_iso": "2027-05-02T05:05:11.000Z"
+          "projected_time": 1809232226,
+          "projected_time_iso": "2027-05-02T04:30:26.000Z"
         }
       },
       "balances": {
@@ -212,8 +212,8 @@
           "pox_cycle": 161,
           "time": null,
           "time_iso": null,
-          "projected_time": 1811754311,
-          "projected_time_iso": "2027-05-31T09:05:11.000Z"
+          "projected_time": 1811752226,
+          "projected_time_iso": "2027-05-31T08:30:26.000Z"
         }
       },
       "balances": {
@@ -230,6 +230,63 @@
         },
         "paid_out": {
           "btc": "125400000"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "pox_version": "pox5",
+      "status": "upcoming",
+      "parameters": {
+        "target_rate_bps": 300,
+        "stx_value_ratio": 248530,
+        "minimum_stx_ratio": 500,
+        "btc_capacity": "53500450000"
+      },
+      "registrations": {
+        "allowed_count": 13,
+        "registered_count": 1
+      },
+      "schedule": {
+        "enrollment_cutoff": {
+          "bitcoin_height": 983050,
+          "pox_cycle": 150,
+          "time": null,
+          "time_iso": null,
+          "projected_time": 1799092226,
+          "projected_time_iso": "2027-01-04T19:50:26.000Z"
+        },
+        "activation": {
+          "bitcoin_height": 983150,
+          "pox_cycle": 151,
+          "time": null,
+          "time_iso": null,
+          "projected_time": 1799152226,
+          "projected_time_iso": "2027-01-05T12:30:26.000Z"
+        },
+        "unlock": {
+          "bitcoin_height": 1008350,
+          "pox_cycle": 163,
+          "time": null,
+          "time_iso": null,
+          "projected_time": 1814272226,
+          "projected_time_iso": "2027-06-29T12:30:26.000Z"
+        }
+      },
+      "balances": {
+        "locked": {
+          "btc": "50000",
+          "stx": "6213250"
+        },
+        "rewards": {
+          "btc": {
+            "distributed": "0",
+            "accrued": "0",
+            "claimed": "0"
+          }
+        },
+        "paid_out": {
+          "btc": "0"
         }
       }
     }
