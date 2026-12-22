@@ -3,7 +3,7 @@ import {sessionTime} from './market-session.js?v=1';
 import {investorKeys,visibleInvestorTotal,intradayPoints} from './intraday-flow.js?v=4';
 import {initCreditCharts,renderCreditCharts,setCreditIndexHistory} from './credit-balance.js?v=5';
 import {setupForeignHeader} from './foreign-header.js?v=6';
-import {FlowPanel} from './flow-panel.js?v=8';
+import {FlowPanel} from './flow-panel.js?v=9';
 let lang=localStorage.getItem('fundingDashboardLanguage')==='en'?'en':'ko';
 let market='KOSPI',daily,live,archiveIndex,chart,panel;
 let selectedDate=null,refreshing=false;
@@ -19,7 +19,7 @@ function render(){
  document.querySelector('[data-page-i18n="subtitle"]').textContent=en?'KOSPI · KOSDAQ market-wide':'코스피 · 코스닥 시장 전체';
  $('marketTabs').replaceChildren(...['KOSPI','KOSDAQ'].map(key=>{const b=document.createElement('button');b.className=`chip ${key===market?'active':''}`;b.textContent=en?key:key==='KOSPI'?'코스피':'코스닥';b.onclick=()=>{market=key;render();};return b;}));
  renderIntraday();
- const saved=panel?{periods:{...panel.periods},impactView:panel.impactView,investor:panel.investor}:null;panel?.destroy();const records=daily?.markets?.[market]?.records;
+ const saved=panel?{periods:{...panel.periods},impactView:panel.impactView,comparison:{...panel.comparison},investor:panel.investor}:null;panel?.destroy();const records=daily?.markets?.[market]?.records;
  if(records?.length){panel=new FlowPanel($('marketFlowPanel'),{rows:records,name:market,market:true,language:lang,state:saved||{}});}
  else $('marketFlowPanel').textContent=en?'Daily market history unavailable.':'시장 일별 자료를 불러오지 못했습니다.';
  $('foreignUpdatedAt').textContent=`${en?'Daily history through':'일별 자료 기준'}: ${records?.at(-1)?.date||'—'}`;
