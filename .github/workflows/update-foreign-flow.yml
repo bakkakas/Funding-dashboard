@@ -18,7 +18,12 @@ jobs:
   update-data:
     runs-on: ubuntu-latest
     steps:
+      # A queued dispatch keeps the SHA from when it was created. Resolve main
+      # when the job actually starts so a preceding serialized collector does
+      # not make this checkout stale and force a JSON rebase conflict.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - name: Collect intraday flow
