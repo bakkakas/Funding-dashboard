@@ -69,6 +69,11 @@ def parse_row(row):
         r=items[code];v=amount(r['diffValue'])
         if amount(r['buyPrice'])-amount(r['sellPrice'])!=v:raise ValueError('Buy/sell reconciliation failed')
         out[key]=v
+        if key=='foreignNetKRW':
+            buy,sell=amount(r['buyPrice']),amount(r['sellPrice'])
+            if min(buy,sell)<0:raise ValueError('Negative foreign gross amount')
+            out['foreignBuyKRW']=buy
+            out['foreignSellKRW']=sell
     institution=[]
     for code in ('1000','2000','3000','3100','4000','5000','6000','7000'):
         r=items.get(code)
@@ -92,7 +97,7 @@ def collect(market,existing):
     now=datetime.now(KST)
     records={r['date']:r for r in existing}
     since=(date.fromisoformat(max(records))-timedelta(days=30)).isoformat() if records else START
-    if any('institutionNetKRW' not in r or 'tradingValueKRW' not in r or 'otherCorporationNetKRW' not in r for r in existing):since=START
+    if any('institutionNetKRW' not in r or 'tradingValueKRW' not in r or 'otherCorporationNetKRW' not in r or 'foreignBuyKRW' not in r or 'foreignSellKRW' not in r for r in existing):since=START
     seen=set()
     for page in range(80):
         payload=get('https://stock.naver.com/api/domestic/market/trend/daily?'+urlencode({'tradeType':'KRX','marketType':market,'bizdate':now.strftime('%Y%m%d'),'startIdx':page,'pageSize':100}))
@@ -109,8 +114,9 @@ def collect(market,existing):
     if not records:raise ValueError('No completed daily records')
     # Refresh and join index closes by date, never by list position.
     price_since=since if existing else min(records)
+    previous_prices={r['date']:r.get('previousClose') for r in existing if r.get('previousClose') is not None}
     prices={r['date']:r.get('close') for r in existing if r.get('close') is not None}
-    if not prices:price_since=min(records)
+    if not prices or any(r.get('previousClose') is None for r in existing):price_since=min(records)
     for page in range(1,81):
         try:
             rows=get(f'https://m.stock.naver.com/api/index/{market}/price?pageSize=60&page={page}')
@@ -122,6 +128,11 @@ def collect(market,existing):
             v=float(r['closePrice'].replace(',',''))
             if not math.isfinite(v) or v<=0:raise ValueError('Invalid index price')
             prices[r['localTradedAt']]=v
+            # Source previous close preserves one-day returns across missing dates.
+            if r.get('compareToPreviousClosePrice') is not None:
+                previous=v-float(r['compareToPreviousClosePrice'].replace(',',''))
+                if not math.isfinite(previous) or previous<=0:raise ValueError('Invalid previous close')
+                previous_prices[r['localTradedAt']]=previous
         if rows[-1]['localTradedAt']<=price_since:break
     # Naver index chart volume is in thousands of shares, not KRW turnover.
     volumes={r['date']:r['volumeThousandShares'] for r in existing if r.get('volumeThousandShares') is not None}
@@ -129,6 +140,7 @@ def collect(market,existing):
     except Exception as exc:print(f'{market} volume history unavailable: {type(exc).__name__}',flush=True)
     for day,r in records.items():
         r['close']=prices.get(day)
+        r['previousClose']=previous_prices.get(day)
         r['volumeThousandShares']=volumes.get(day)
     return [records[k] for k in sorted(records)]
 
@@ -139,6 +151,7 @@ def needs_refresh(previous, now=None):
     for market in ('KOSPI','KOSDAQ'):
         old=previous.get('markets',{}).get(market,{}).get('records',[])
         if not old:return True
+        if any('foreignBuyKRW' not in r or 'foreignSellKRW' not in r or r.get('previousClose') is None for r in old):return True
         payload=get('https://stock.naver.com/api/domestic/market/trend/daily?'+urlencode({
             'tradeType':'KRX','marketType':market,'bizdate':now.strftime('%Y%m%d'),'startIdx':0,'pageSize':5}))
         completed=[parse_row(r) for r in payload['content'] if r['bizdate']<now.strftime('%Y%m%d')]
@@ -155,7 +168,7 @@ def main(only_if_needed=False):
     if only_if_needed and not needs_refresh(previous):
         print('Daily market history already matches the latest completed source observations.',flush=True)
         return 0
-    result={'updatedAt':datetime.now(KST).isoformat(),'source':'Naver Finance','sourceUrl':'https://stock.naver.com/market/stock/kr/trend/trader','basis':'KRX','volumeSource':'Naver index daily candle','volumeSourceUrl':'https://fchart.stock.naver.com/sise.nhn','volumeUnit':'thousand shares','tradingValueDefinition':'전체 12개 투자주체 매수금액 합계 (매도합계 대조, 백만원 반올림 오차 허용); 매수+매도 합산 아님','unit':'KRW','foreignDefinition':'9000 (외국인), 기타외국인(9001) 제외','otherCorporationDefinition':'7100 (기타법인), 원자료 직접 집계','ownershipStatus':'unavailable','markets':{}}
+    result={'updatedAt':datetime.now(KST).isoformat(),'source':'Naver Finance','sourceUrl':'https://stock.naver.com/market/stock/kr/trend/trader','basis':'KRX','volumeSource':'Naver index daily candle','volumeSourceUrl':'https://fchart.stock.naver.com/sise.nhn','volumeUnit':'thousand shares','tradingValueDefinition':'전체 12개 투자주체 매수금액 합계 (매도합계 대조, 백만원 반올림 오차 허용); 매수+매도 합산 아님','unit':'KRW','dailyReturnDefinition':'당일 종가 / 원자료 전일 종가 - 1; 같은 날짜 KRX 수급과 결합','foreignGrossDefinition':'외국인(9000) 매수·매도 금액을 각각 보존; 각 비율 분모는 단일 측면 시장 거래대금','foreignDefinition':'9000 (외국인), 기타외국인(9001) 제외','otherCorporationDefinition':'7100 (기타법인), 원자료 직접 집계','ownershipStatus':'unavailable','markets':{}}
     warnings=[]
     for market in ('KOSPI','KOSDAQ'):
         old=previous['markets'].get(market,{}).get('records',[])

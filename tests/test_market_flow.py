@@ -6,6 +6,16 @@ class MarketFlowTest(unittest.TestCase):
  def row(self):return {'bizdate':'20261109','netAmounts':[{'investorGubun':code,'diffValue':'1000000','buyPrice':'1000000','sellPrice':'0'} for code in ('1000','2000','3000','3100','4000','5000','6000','7000')]+[{'investorGubun':'9000','diffValue':'-100000000','buyPrice':'200000000','sellPrice':'300000000'},{'investorGubun':'8000','diffValue':'50000000','buyPrice':'50000000','sellPrice':'0'},{'investorGubun':'9001','diffValue':'90000000'}]}
  def test_amounts_not_share_counts_or_other_foreign(self):
   r=m.parse_row(self.row());self.assertEqual(r['foreignNetKRW'],-100000000);self.assertEqual(r['individualNetKRW'],50000000);self.assertEqual(r['date'],'2026-11-09');self.assertEqual(r['institutionNetKRW'],8000000)
+ def test_gross_foreign_amounts_retained_and_nonnegative(self):
+  parsed=m.parse_row(self.row())
+  self.assertEqual(parsed['foreignBuyKRW'],200000000)
+  self.assertEqual(parsed['foreignSellKRW'],300000000)
+  r=self.row();r['netAmounts'][8].update(buyPrice='-100000000',sellPrice='0')
+  with self.assertRaises(ValueError):m.parse_row(r)
+ def test_legacy_snapshot_without_gross_fields_triggers_backfill(self):
+  from unittest.mock import patch
+  old=self.snapshot(self.row());del old['markets']['KOSPI']['records'][0]['foreignBuyKRW']
+  with patch.object(m,'get',return_value={'content':[self.row()]}):self.assertTrue(m.needs_refresh(old))
  def test_reconciliation(self):
   r=self.row();r['netAmounts'][8]['buyPrice']='1'
   with self.assertRaises(ValueError):m.parse_row(r)
@@ -39,7 +49,7 @@ class MarketFlowTest(unittest.TestCase):
    row['netAmounts'].append({'investorGubun':'7100','diffValue':'1000000','buyPrice':'1000000','sellPrice':'0'})
    return {'content':[row],'last':page==2}
   with patch.object(m,'get',side_effect=get),patch.object(m,'collect_volume',return_value={}):rows=m.collect('KOSPI',old)
-  self.assertEqual(pages,[0,1,2]);self.assertEqual(rows[0]['otherCorporationNetKRW'],1000000)
+  self.assertEqual(pages,[0,1,2]);self.assertEqual(rows[0]['otherCorporationNetKRW'],1000000);self.assertEqual(rows[0]['foreignBuyKRW'],200000000)
   self.assertEqual(rows[0]['close'],123);self.assertEqual(rows[-1]['close'],456)
  def test_collection_excludes_today_and_joins_prices_by_date(self):
   from unittest.mock import patch
@@ -49,9 +59,9 @@ class MarketFlowTest(unittest.TestCase):
   closed=self.row();closed['bizdate']=yesterday.strftime('%Y%m%d')
   def get(url):
    if '/trend/daily?' in url:return {'content':[live,closed],'last':True}
-   return [{'localTradedAt':yesterday.isoformat(),'closePrice':'1,234.56'},{'localTradedAt':'2015-12-31','closePrice':'1,200'}]
+   return [{'localTradedAt':yesterday.isoformat(),'closePrice':'1,234.56','compareToPreviousClosePrice':'-10.25'},{'localTradedAt':'2015-12-31','closePrice':'1,200'}]
   with patch.object(m,'get',side_effect=get),patch.object(m,'collect_volume',return_value={}):rows=m.collect('KOSPI',[])
-  self.assertEqual(len(rows),1);self.assertEqual(rows[0]['date'],yesterday.isoformat());self.assertEqual(rows[0]['close'],1234.56)
+  self.assertEqual(len(rows),1);self.assertEqual(rows[0]['date'],yesterday.isoformat());self.assertEqual(rows[0]['close'],1234.56);self.assertAlmostEqual(rows[0]['previousClose'],1244.81)
  def test_price_failure_does_not_discard_market_amounts(self):
   from unittest.mock import patch
   def get(url):
@@ -84,7 +94,7 @@ class MarketFlowTest(unittest.TestCase):
   self.assertEqual(rows[0]['volumeThousandShares'],248140)
   self.assertEqual(rows[0]['foreignNetKRW'],-100000000)
  def snapshot(self,row):
-  return {'markets':{market:{'records':[m.parse_row(row)]} for market in ('KOSPI','KOSDAQ')}}
+  return {'markets':{market:{'records':[{**m.parse_row(row),'previousClose':123}]} for market in ('KOSPI','KOSDAQ')}}
  def test_catchup_detects_previous_day_missing_and_excludes_today(self):
   from unittest.mock import patch
   prior=self.row();prior['bizdate']='20261211'
