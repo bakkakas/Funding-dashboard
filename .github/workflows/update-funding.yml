@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 */2 * * *'
   workflow_dispatch:
+    inputs:
+      asset:
+        description: Optional asset ID (empty refreshes every asset)
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: funding-data-publication
@@ -28,7 +34,14 @@ jobs:
       - name: Update funding data
         id: collect
         continue-on-error: true
-        run: python3 update_data.py
+        env:
+          FUNDING_ASSET: ${{ inputs.asset }}
+        run: |
+          if [ -n "$FUNDING_ASSET" ]; then
+            python3 update_data.py --asset "$FUNDING_ASSET"
+          else
+            python3 update_data.py
+          fi
 
       - name: Send Telegram alerts
         env:
