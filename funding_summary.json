@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797942073028,
+  "updatedAt": 1797942491124,
   "meta": {
     "windows": {
       "1D": 1,
@@ -394,6 +394,16 @@
         "key": "Bybit:XMRUSDT",
         "error": "failed to fetch after 1 attempt: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=XMRUSDT&startTime=1790143673377&endTime=1797919673377&limit=200: HTTP Error 403: Forbidden",
         "time": 1797919673420
+      },
+      {
+        "key": "Binance:ANTUSDT",
+        "error": "failed to fetch after 1 attempt: https://fapi.binance.com/fapi/v1/fundingRate?symbol=ANTUSDT&startTime=1795004891703&endTime=1797942491703&limit=1000: HTTP Error 451: ",
+        "time": 1797942491819
+      },
+      {
+        "key": "Bybit:ANTUSDT",
+        "error": "failed to fetch after 1 attempt: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=ANTUSDT&startTime=1795004891819&endTime=1797942491819&limit=200: HTTP Error 403: Forbidden",
+        "time": 1797942491839
       }
     ],
     "notes": {
@@ -10678,21 +10688,21 @@
         }
       },
       "latest": {
-        "markPrice": 144.21,
-        "indexPrice": 144.3,
-        "lastFundingRate": -2.15894e-05,
-        "premium": -0.0006313236,
+        "markPrice": 143.93,
+        "indexPrice": 144.0,
+        "lastFundingRate": -1.9924e-05,
+        "premium": -0.0007642361,
         "nextFundingTime": 1797944400000,
-        "time": 1797942073619,
-        "openInterest": 4700781.72,
-        "dayNtlVlm": 716962546.5106996,
+        "time": 1797942491703,
+        "openInterest": 4703736.2,
+        "dayNtlVlm": 717572376.9626981,
         "available": true
       },
       "historyStartTime": 1795132800000,
-      "lastSuccessAt": 1797942073028,
+      "lastSuccessAt": 1797942491124,
       "available": true,
       "history": {
-        "file": "20cafb00de91d7b8adb1f1c5f0854c9e6bc5010d77928d15e26269fdd21d7174.json",
+        "file": "1853f41992e169dedbca12c92dcc0a3e434890053e3683359398f77922ae774f.json",
         "count": 781
       }
     },
@@ -10746,11 +10756,14 @@
         "lastFundingRate": -0.00042735,
         "nextFundingTime": 1797955200000,
         "time": 1797942072824,
-        "available": true
+        "available": false,
+        "stale": true
       },
       "historyStartTime": 1795132800000,
       "lastSuccessAt": 1797942073028,
-      "available": true,
+      "available": false,
+      "lastError": "failed to fetch after 1 attempt: https://fapi.binance.com/fapi/v1/fundingRate?symbol=ANTUSDT&startTime=1795004891703&endTime=1797942491703&limit=1000: HTTP Error 451: ",
+      "lastErrorAt": 1797942491819,
       "history": {
         "file": "8dc5279b81e4859b107033b3137f464ba2bbd139d6cdfd2929af984959a65177.json",
         "count": 98
@@ -10806,11 +10819,14 @@
         "lastFundingRate": -0.00032344,
         "nextFundingTime": 1797955200000,
         "time": 1797942074165,
-        "available": true
+        "available": false,
+        "stale": true
       },
       "historyStartTime": 1795132800000,
       "lastSuccessAt": 1797942073028,
-      "available": true,
+      "available": false,
+      "lastError": "failed to fetch after 1 attempt: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=ANTUSDT&startTime=1795004891819&endTime=1797942491819&limit=200: HTTP Error 403: Forbidden",
+      "lastErrorAt": 1797942491839,
       "history": {
         "file": "9b5f5753b140cfb4c34d7b35aab4c953eca4e5fc9dbf33855dc84adde26d1ce7.json",
         "count": 98
@@ -10861,16 +10877,16 @@
         }
       },
       "latest": {
-        "markPrice": 144.31248965,
-        "indexPrice": 144.45634524,
-        "lastFundingRate": -0.00021075,
+        "markPrice": 144.06417159,
+        "indexPrice": 144.17789934,
+        "lastFundingRate": -0.00020797,
         "nextFundingTime": 1797955200000,
         "fundingIntervalHours": 8,
-        "time": 1797942074000,
+        "time": 1797942492000,
         "available": true
       },
       "historyStartTime": 1795132800000,
-      "lastSuccessAt": 1797942073028,
+      "lastSuccessAt": 1797942491124,
       "available": true,
       "history": {
         "file": "6fe417191324fd676bc05123517a6deceb8a8c839532c749e7bbe11cd5c1d07e.json",
@@ -10922,16 +10938,16 @@
         }
       },
       "latest": {
-        "markPrice": 144.3,
-        "indexPrice": 144.459,
-        "lastFundingRate": -0.0004929100487445,
+        "markPrice": 143.98,
+        "indexPrice": 144.174,
+        "lastFundingRate": -0.0004940454304154,
         "nextFundingTime": 1797984000000,
         "fundingIntervalHours": 8,
-        "time": 1797942028743,
+        "time": 1797942483708,
         "available": true
       },
       "historyStartTime": 1795132800000,
-      "lastSuccessAt": 1797942073028,
+      "lastSuccessAt": 1797942491124,
       "available": true,
       "history": {
         "file": "a29f96f5f4f7dc6dbd8d38544b9e688993f8e52c8f004bcf4a319e18c9a4486f.json",
@@ -10950,53 +10966,53 @@
       "fundingIntervalHours": 8.0,
       "windows": {
         "1D": {
-          "count": 1,
-          "avgFundingRate": -0.0003852849315068493,
-          "annualizedPct": -42.1887,
-          "sumFundingRate": -0.0003852849315068493,
+          "count": 2,
+          "avgFundingRate": -0.00038557351598173515,
+          "annualizedPct": -42.2203,
+          "sumFundingRate": -0.0007711470319634703,
           "firstFundingTime": 1797941997851,
-          "lastFundingTime": 1797941997851
+          "lastFundingTime": 1797942438510
         },
         "7D": {
-          "count": 1,
-          "avgFundingRate": -0.0003852849315068493,
-          "annualizedPct": -42.1887,
-          "sumFundingRate": -0.0003852849315068493,
+          "count": 2,
+          "avgFundingRate": -0.00038557351598173515,
+          "annualizedPct": -42.2203,
+          "sumFundingRate": -0.0007711470319634703,
           "firstFundingTime": 1797941997851,
-          "lastFundingTime": 1797941997851
+          "lastFundingTime": 1797942438510
         },
         "30D": {
-          "count": 1,
-          "avgFundingRate": -0.0003852849315068493,
-          "annualizedPct": -42.1887,
-          "sumFundingRate": -0.0003852849315068493,
+          "count": 2,
+          "avgFundingRate": -0.00038557351598173515,
+          "annualizedPct": -42.2203,
+          "sumFundingRate": -0.0007711470319634703,
           "firstFundingTime": 1797941997851,
-          "lastFundingTime": 1797941997851
+          "lastFundingTime": 1797942438510
         },
         "90D": {
-          "count": 1,
-          "avgFundingRate": -0.0003852849315068493,
-          "annualizedPct": -42.1887,
-          "sumFundingRate": -0.0003852849315068493,
+          "count": 2,
+          "avgFundingRate": -0.00038557351598173515,
+          "annualizedPct": -42.2203,
+          "sumFundingRate": -0.0007711470319634703,
           "firstFundingTime": 1797941997851,
-          "lastFundingTime": 1797941997851
+          "lastFundingTime": 1797942438510
         }
       },
       "latest": {
-        "markPrice": 144.3358194415998,
-        "indexPrice": 144.3358194415998,
-        "lastFundingRate": -0.0003852849315068493,
-        "nextFundingTime": 1797970797851,
+        "markPrice": 144.0546305593438,
+        "indexPrice": 144.0546305593438,
+        "lastFundingRate": -0.000385862100456621,
+        "nextFundingTime": 1797971238510,
         "fundingIntervalHours": 8.0,
-        "time": 1797941997851,
+        "time": 1797942438510,
         "available": true
       },
       "historyStartTime": 1795132800000,
-      "lastSuccessAt": 1797942073028,
+      "lastSuccessAt": 1797942491124,
       "available": true,
       "history": {
-        "file": "73ec9d3b7c7c0b3a8fd49c5dab4df0f2296f85c3a036c3574d0858faf9225f82.json",
-        "count": 1
+        "file": "ec0ab78f8c3f86efc839871faf33050bf1384689b23f00fbfb79c06b78807704.json",
+        "count": 2
       }
     }
   },
@@ -11519,37 +11535,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:GOOGLUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Bybit:GOOGLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Aster:GOOGLUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "OKX:GOOGL-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:GOOGLUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.32
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -12041,37 +12057,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:SAMSUNGUSDT": {
           "status": "unavailable",
           "historyRows": 545,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Bybit:SAMSUNGUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Aster:SAMSUNGUSDT": {
           "status": "ok",
           "historyRows": 544,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "OKX:SAMSUNG-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:SAMSUNGUSDT": {
           "status": "unavailable",
           "historyRows": 484,
           "historyCoveragePct": 89.63,
-          "latestAgeHours": 2197.32
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -12563,37 +12579,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:SKHYNIXUSDT": {
           "status": "unavailable",
           "historyRows": 545,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Bybit:SKHYNIXUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Aster:SKHYNIXUSDT": {
           "status": "ok",
           "historyRows": 544,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "OKX:SKHYNIX-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:SKHYNIXUSDT": {
           "status": "unavailable",
           "historyRows": 483,
           "historyCoveragePct": 89.44,
-          "latestAgeHours": 2197.32
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -13154,43 +13170,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:SNDKUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Bybit:SNDKUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Aster:SNDKUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.36
         },
         "OKX:SNDK-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:SNDK": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:SNDKUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.32
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -13751,43 +13767,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:MUUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.34
+          "latestAgeHours": 509.45
         },
         "Bybit:MUUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:MUUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.36
         },
         "OKX:MU-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:MU": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:MUUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.32
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -14348,43 +14364,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:XAUUSDT": {
           "status": "unavailable",
           "historyRows": 540,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:XAUTUSDT": {
           "status": "unavailable",
           "historyRows": 540,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:XAUUSDT": {
           "status": "ok",
           "historyRows": 540,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.36
         },
         "OKX:XAU-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:XAU": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 80.74,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:XAUUSDT": {
           "status": "unavailable",
           "historyRows": 539,
           "historyCoveragePct": 99.81,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -14876,37 +14892,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:AMZNUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:AMZNUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:AMZNUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.36
         },
         "OKX:AMZN-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:AMZNUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -15398,37 +15414,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:AAPLUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:AAPLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:AAPLUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.36
         },
         "OKX:AAPL-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:AAPLUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -15989,43 +16005,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:TSLAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:TSLAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:TSLAUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.36
         },
         "OKX:TSLA-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:TSLA": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:TSLAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -16586,43 +16602,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:NVDAUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:NVDAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:NVDAUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.35
         },
         "OKX:NVDA-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:NVDA": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.27
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:NVDAUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -17114,37 +17130,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:METAUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:METAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:METAUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.35
         },
         "OKX:META-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:METAUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -17636,37 +17652,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:MSFTUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:MSFTUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:MSFTUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.35
         },
         "OKX:MSFT-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:MSFTUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -18227,43 +18243,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:MSTRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:MSTRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:MSTRUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.24
+          "latestAgeHours": 6.35
         },
         "OKX:MSTR-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:MSTR": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:MSTRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -18824,43 +18840,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:COINUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:COINUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:COINUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "OKX:COIN-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Variational:COIN": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.27
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:COINUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -19421,43 +19437,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:TSMUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:TSMUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:TSMUSDT": {
           "status": "ok",
           "historyRows": 274,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "OKX:TSM-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:TSM": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.27
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:TSMUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -19949,37 +19965,37 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:PLTRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:PLTRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:PLTRUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "OKX:PLTR-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Orbs Perps Hub:PLTRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.43
         }
       }
     },
@@ -20402,31 +20418,31 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.37
         },
         "Binance:BABAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:BABAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:BABAUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Orbs Perps Hub:BABAUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -20987,43 +21003,43 @@
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:QQQUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:QQQUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "OKX:QQQ-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:QQQ": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.27
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:QQQUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         },
         "Hyperliquid:xyz:XYZ100": {
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.22
+          "latestAgeHours": 6.34
         }
       }
     },
@@ -21515,37 +21531,37 @@
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:SPYUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:SPYUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "OKX:SPY-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Orbs Perps Hub:SPYUSDT": {
           "status": "unavailable",
           "historyRows": 275,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         },
         "Hyperliquid:xyz:SP500": {
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.22
+          "latestAgeHours": 6.34
         }
       }
     },
@@ -22106,43 +22122,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "Binance:BTCUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:BTCUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:BTCUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "OKX:BTC-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:BTC": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:BTCUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -22703,43 +22719,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "Binance:ETHUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:ETHUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:ETHUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.34
         },
         "OKX:ETH-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:ETH": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.27
+          "latestAgeHours": 6.39
         },
         "Orbs Perps Hub:ETHUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -23300,43 +23316,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "Binance:SOLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:SOLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:SOLUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.34
         },
         "OKX:SOL-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:SOL": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:SOLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -23897,43 +23913,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "Binance:BNBUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:BNBUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:BNBUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.34
         },
         "OKX:BNB-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:BNB": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:BNBUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.31
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -24494,43 +24510,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.25
+          "latestAgeHours": 6.36
         },
         "Binance:HYPEUSDT": {
           "status": "unavailable",
           "historyRows": 540,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Bybit:HYPEUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.33
+          "latestAgeHours": 509.45
         },
         "Aster:HYPEUSDT": {
           "status": "ok",
           "historyRows": 540,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.34
         },
         "OKX:HYPE-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:HYPE": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.38
         },
         "Orbs Perps Hub:HYPEUSDT": {
           "status": "unavailable",
           "historyRows": 539,
           "historyCoveragePct": 99.81,
-          "latestAgeHours": 2197.3
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -25091,43 +25107,43 @@
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.22
+          "latestAgeHours": 6.34
         },
         "Binance:CRCLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.32
+          "latestAgeHours": 509.43
         },
         "Bybit:CRCLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.32
+          "latestAgeHours": 509.43
         },
         "Aster:CRCLUSDT": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.22
+          "latestAgeHours": 6.34
         },
         "OKX:CRCL-USDT-SWAP": {
           "status": "ok",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.23
+          "latestAgeHours": 6.35
         },
         "Variational:CRCL": {
           "status": "ok",
           "historyRows": 436,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.26
+          "latestAgeHours": 6.37
         },
         "Orbs Perps Hub:CRCLUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 2197.3
+          "latestAgeHours": 2197.42
         }
       }
     },
@@ -25412,19 +25428,19 @@
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.32
+          "latestAgeHours": 509.43
         },
         "Bybit:XMRUSDT": {
           "status": "unavailable",
           "historyRows": 270,
           "historyCoveragePct": 100,
-          "latestAgeHours": 509.32
+          "latestAgeHours": 509.43
         },
         "Hyperliquid:XMR": {
           "status": "ok",
           "historyRows": 2160,
           "historyCoveragePct": 100,
-          "latestAgeHours": 6.22
+          "latestAgeHours": 6.34
         }
       }
     },
@@ -25437,12 +25453,12 @@
             "exchange": "Hyperliquid",
             "symbol": "xyz:ANT",
             "intervalHours": 1.0,
-            "rawLongFundingFee": -2.15894e-05,
-            "rawShortFundingFee": -2.15894e-05,
-            "longFundingFee8h": -0.0001727152,
-            "shortFundingFee8h": -0.0001727152,
-            "annualizedPct": -18.9123144,
-            "shortAnnualizedPct": -18.9123144,
+            "rawLongFundingFee": -1.9924e-05,
+            "rawShortFundingFee": -1.9924e-05,
+            "longFundingFee8h": -0.000159392,
+            "shortFundingFee8h": -0.000159392,
+            "annualizedPct": -17.453424000000002,
+            "shortAnnualizedPct": -17.453424000000002,
             "reliabilityStatus": "limited"
           },
           {
@@ -25456,7 +25472,7 @@
             "shortFundingFee8h": -0.00042735,
             "annualizedPct": -46.794825,
             "shortAnnualizedPct": -46.794825,
-            "reliabilityStatus": "limited"
+            "reliabilityStatus": "unavailable"
           },
           {
             "pairKey": "Bybit:ANTUSDT",
@@ -25469,19 +25485,19 @@
             "shortFundingFee8h": -0.00032344,
             "annualizedPct": -35.41668,
             "shortAnnualizedPct": -35.41668,
-            "reliabilityStatus": "limited"
+            "reliabilityStatus": "unavailable"
           },
           {
             "pairKey": "Aster:ANTUSDT",
             "exchange": "Aster",
             "symbol": "ANTUSDT",
             "intervalHours": 8.0,
-            "rawLongFundingFee": -0.00021075,
-            "rawShortFundingFee": -0.00021075,
-            "longFundingFee8h": -0.00021075,
-            "shortFundingFee8h": -0.00021075,
-            "annualizedPct": -23.077125000000002,
-            "shortAnnualizedPct": -23.077125000000002,
+            "rawLongFundingFee": -0.00020797,
+            "rawShortFundingFee": -0.00020797,
+            "longFundingFee8h": -0.00020797,
+            "shortFundingFee8h": -0.00020797,
+            "annualizedPct": -22.772714999999998,
+            "shortAnnualizedPct": -22.772714999999998,
             "reliabilityStatus": "limited"
           },
           {
@@ -25489,12 +25505,12 @@
             "exchange": "OKX",
             "symbol": "ANTHROPIC-USDT-SWAP",
             "intervalHours": 8.0,
-            "rawLongFundingFee": -0.0004929100487445,
-            "rawShortFundingFee": -0.0004929100487445,
-            "longFundingFee8h": -0.0004929100487445,
-            "shortFundingFee8h": -0.0004929100487445,
-            "annualizedPct": -53.97365033752275,
-            "shortAnnualizedPct": -53.97365033752275,
+            "rawLongFundingFee": -0.0004940454304154,
+            "rawShortFundingFee": -0.0004940454304154,
+            "longFundingFee8h": -0.0004940454304154,
+            "shortFundingFee8h": -0.0004940454304154,
+            "annualizedPct": -54.0979746304863,
+            "shortAnnualizedPct": -54.0979746304863,
             "reliabilityStatus": "limited"
           },
           {
@@ -25502,20 +25518,20 @@
             "exchange": "Variational",
             "symbol": "ANT",
             "intervalHours": 8.0,
-            "rawLongFundingFee": -0.0003852849315068493,
-            "rawShortFundingFee": -0.0003852849315068493,
-            "longFundingFee8h": -0.00038528493150684926,
-            "shortFundingFee8h": -0.00038528493150684926,
-            "annualizedPct": -42.1887,
-            "shortAnnualizedPct": -42.1887,
+            "rawLongFundingFee": -0.000385862100456621,
+            "rawShortFundingFee": -0.000385862100456621,
+            "longFundingFee8h": -0.0003858621004566211,
+            "shortFundingFee8h": -0.0003858621004566211,
+            "annualizedPct": -42.251900000000006,
+            "shortAnnualizedPct": -42.251900000000006,
             "reliabilityStatus": "limited"
           }
         ],
         "spread": {
           "highPairKey": "Hyperliquid:xyz:ANT",
           "lowPairKey": "OKX:ANTHROPIC-USDT-SWAP",
-          "longFundingFee8h": 0.0003201948487445,
-          "annualizedPct": 35.06133593752275
+          "longFundingFee8h": 0.00033465343041539996,
+          "annualizedPct": 36.64455063048629
         },
         "alertLevel": "wide",
         "longFavored": "OKX:ANTHROPIC-USDT-SWAP",
@@ -25550,7 +25566,7 @@
               "annualizedPct": -54.473695,
               "shortAnnualizedPct": -54.473695,
               "count": 3,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Bybit:ANTUSDT",
@@ -25564,7 +25580,7 @@
               "annualizedPct": -55.52599,
               "shortAnnualizedPct": -55.52599,
               "count": 3,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Aster:ANTUSDT",
@@ -25599,13 +25615,13 @@
               "exchange": "Variational",
               "symbol": "ANT",
               "intervalHours": 8.0,
-              "rawLongFundingFee": -0.0003852849315068493,
-              "rawShortFundingFee": -0.0003852849315068493,
-              "longFundingFee8h": -0.00038528493150684926,
-              "shortFundingFee8h": -0.00038528493150684926,
-              "annualizedPct": -42.1887,
-              "shortAnnualizedPct": -42.1887,
-              "count": 1,
+              "rawLongFundingFee": -0.00038557351598173515,
+              "rawShortFundingFee": -0.00038557351598173515,
+              "longFundingFee8h": -0.00038557351598173515,
+              "shortFundingFee8h": -0.00038557351598173515,
+              "annualizedPct": -42.2203,
+              "shortAnnualizedPct": -42.2203,
+              "count": 2,
               "reliabilityStatus": "limited"
             }
           ],
@@ -25647,7 +25663,7 @@
               "annualizedPct": -27.864621428571425,
               "shortAnnualizedPct": -27.864621428571425,
               "count": 21,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Bybit:ANTUSDT",
@@ -25661,7 +25677,7 @@
               "annualizedPct": -35.10116357142857,
               "shortAnnualizedPct": -35.10116357142857,
               "count": 21,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Aster:ANTUSDT",
@@ -25696,21 +25712,21 @@
               "exchange": "Variational",
               "symbol": "ANT",
               "intervalHours": 8.0,
-              "rawLongFundingFee": -0.0003852849315068493,
-              "rawShortFundingFee": -0.0003852849315068493,
-              "longFundingFee8h": -0.00038528493150684926,
-              "shortFundingFee8h": -0.00038528493150684926,
-              "annualizedPct": -42.1887,
-              "shortAnnualizedPct": -42.1887,
-              "count": 1,
+              "rawLongFundingFee": -0.00038557351598173515,
+              "rawShortFundingFee": -0.00038557351598173515,
+              "longFundingFee8h": -0.00038557351598173515,
+              "shortFundingFee8h": -0.00038557351598173515,
+              "annualizedPct": -42.2203,
+              "shortAnnualizedPct": -42.2203,
+              "count": 2,
               "reliabilityStatus": "limited"
             }
           ],
           "spread": {
             "highPairKey": "Aster:ANTUSDT",
             "lowPairKey": "Variational:ANT",
-            "longFundingFee8h": 0.00022457397912589686,
-            "annualizedPct": 24.59085071428571
+            "longFundingFee8h": 0.00022486256360078276,
+            "annualizedPct": 24.622450714285716
           },
           "alertLevel": "wide",
           "longFavored": "Variational:ANT",
@@ -25744,7 +25760,7 @@
               "annualizedPct": -16.147198499999995,
               "shortAnnualizedPct": -16.147198499999995,
               "count": 90,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Bybit:ANTUSDT",
@@ -25758,7 +25774,7 @@
               "annualizedPct": -19.499285499999992,
               "shortAnnualizedPct": -19.499285499999992,
               "count": 90,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Aster:ANTUSDT",
@@ -25793,21 +25809,21 @@
               "exchange": "Variational",
               "symbol": "ANT",
               "intervalHours": 8.0,
-              "rawLongFundingFee": -0.0003852849315068493,
-              "rawShortFundingFee": -0.0003852849315068493,
-              "longFundingFee8h": -0.00038528493150684926,
-              "shortFundingFee8h": -0.00038528493150684926,
-              "annualizedPct": -42.1887,
-              "shortAnnualizedPct": -42.1887,
-              "count": 1,
+              "rawLongFundingFee": -0.00038557351598173515,
+              "rawShortFundingFee": -0.00038557351598173515,
+              "longFundingFee8h": -0.00038557351598173515,
+              "shortFundingFee8h": -0.00038557351598173515,
+              "annualizedPct": -42.2203,
+              "shortAnnualizedPct": -42.2203,
+              "count": 2,
               "reliabilityStatus": "limited"
             }
           ],
           "spread": {
             "highPairKey": "Aster:ANTUSDT",
             "lowPairKey": "Variational:ANT",
-            "longFundingFee8h": 0.0003205552648401826,
-            "annualizedPct": 35.1008015
+            "longFundingFee8h": 0.0003208438493150685,
+            "annualizedPct": 35.1324015
           },
           "alertLevel": "wide",
           "longFavored": "Variational:ANT",
@@ -25841,7 +25857,7 @@
               "annualizedPct": -14.226374081632652,
               "shortAnnualizedPct": -14.226374081632652,
               "count": 98,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Bybit:ANTUSDT",
@@ -25855,7 +25871,7 @@
               "annualizedPct": -17.73807260204081,
               "shortAnnualizedPct": -17.73807260204081,
               "count": 98,
-              "reliabilityStatus": "limited"
+              "reliabilityStatus": "unavailable"
             },
             {
               "pairKey": "Aster:ANTUSDT",
@@ -25890,21 +25906,21 @@
               "exchange": "Variational",
               "symbol": "ANT",
               "intervalHours": 8.0,
-              "rawLongFundingFee": -0.0003852849315068493,
-              "rawShortFundingFee": -0.0003852849315068493,
-              "longFundingFee8h": -0.00038528493150684926,
-              "shortFundingFee8h": -0.00038528493150684926,
-              "annualizedPct": -42.1887,
-              "shortAnnualizedPct": -42.1887,
-              "count": 1,
+              "rawLongFundingFee": -0.00038557351598173515,
+              "rawShortFundingFee": -0.00038557351598173515,
+              "longFundingFee8h": -0.00038557351598173515,
+              "shortFundingFee8h": -0.00038557351598173515,
+              "annualizedPct": -42.2203,
+              "shortAnnualizedPct": -42.2203,
+              "count": 2,
               "reliabilityStatus": "limited"
             }
           ],
           "spread": {
             "highPairKey": "Aster:ANTUSDT",
             "lowPairKey": "Variational:ANT",
-            "longFundingFee8h": 0.0003355047274252166,
-            "annualizedPct": 36.73776765306122
+            "longFundingFee8h": 0.0003357933119001025,
+            "annualizedPct": 36.769367653061224
           },
           "alertLevel": "wide",
           "longFavored": "Variational:ANT",
@@ -25919,16 +25935,16 @@
           "latestAgeHours": 0
         },
         "Binance:ANTUSDT": {
-          "status": "limited",
+          "status": "unavailable",
           "historyRows": 98,
           "historyCoveragePct": 36.3,
-          "latestAgeHours": 0.0
+          "latestAgeHours": 0.12
         },
         "Bybit:ANTUSDT": {
-          "status": "limited",
+          "status": "unavailable",
           "historyRows": 98,
           "historyCoveragePct": 36.3,
-          "latestAgeHours": 0
+          "latestAgeHours": 0.12
         },
         "Aster:ANTUSDT": {
           "status": "limited",
@@ -25940,13 +25956,13 @@
           "status": "limited",
           "historyRows": 98,
           "historyCoveragePct": 36.3,
-          "latestAgeHours": 0.01
+          "latestAgeHours": 0.0
         },
         "Variational:ANT": {
           "status": "limited",
-          "historyRows": 1,
-          "historyCoveragePct": 0.37,
-          "latestAgeHours": 0.02
+          "historyRows": 2,
+          "historyCoveragePct": 0.74,
+          "latestAgeHours": 0.01
         }
       }
     }
