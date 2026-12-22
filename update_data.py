@@ -1,4 +1,4 @@
-import argparse, json, time, urllib.error, urllib.parse, urllib.request, datetime
+import argparse, json, math, time, urllib.error, urllib.parse, urllib.request, datetime
 from pathlib import Path
 
 from funding_dashboard.alerts import build_alerts
@@ -705,7 +705,7 @@ def fetch_orbs_perps_latest(symbol):
         }
 
 
-def fetch_history(pair, days, previous_rows=None):
+def _fetch_history(pair, days, previous_rows=None):
     if pair["exchange"] == "Binance":
         return fetch_binance_history(pair["symbol"], days)
     if pair["exchange"] == "Bybit":
@@ -723,6 +723,16 @@ def fetch_history(pair, days, previous_rows=None):
     if pair["exchange"] == "Orbs Perps Hub":
         return fetch_orbs_perps_history(pair["symbol"], days)
     raise ValueError(f"Unsupported exchange: {pair['exchange']}")
+
+
+def fetch_history(pair, days, previous_rows=None):
+    # A renamed stock contract may retain pre-IPO/old-unit records in the API.
+    # Keep a documented common start for comparable post-conversion histories.
+    start = pair.get("historyStartTime")
+    if start is not None:
+        days = min(days, max(1, math.ceil((int(time.time() * 1000) - start) / 86400000) + 1))
+    rows = _fetch_history(pair, days, previous_rows)
+    return [row for row in rows if row["fundingTime"] >= start] if start is not None else rows
 
 
 def fetch_latest(pair):
@@ -743,6 +753,8 @@ def fetch_latest(pair):
     raise ValueError(f"Unsupported exchange: {pair['exchange']}")
 
 def main(asset_id=None):
+    if asset_id and not any(pair.get("assetId") == asset_id for pair in PAIRS):
+        raise ValueError(f"Unknown funding asset: {asset_id}")
     previous = {}
     if DATA_PATH.exists():
         try:
@@ -781,6 +793,10 @@ def main(asset_id=None):
 
     if asset_id:
         data["pairs"] = dict(previous.get("pairs", {}))
+        refreshed_keys = {pair_key(pair) for pair in PAIRS if pair.get("assetId") == asset_id}
+        # Updating one asset must not erase unresolved failures of other assets.
+        data["meta"]["errors"] = [error for error in previous.get("meta", {}).get("errors", []) if error.get("key") not in refreshed_keys]
+        data["meta"]["partialFailure"] = bool(data["meta"]["errors"])
 
     for pair in PAIRS:
         if asset_id and pair.get("assetId") != asset_id:
@@ -801,6 +817,9 @@ def main(asset_id=None):
             "latest": {},
             "rows": []
         }
+
+        if pair.get("historyStartTime") is not None:
+            pair_out["historyStartTime"] = pair["historyStartTime"]
 
         try:
             old_pair = previous.get("pairs", {}).get(key, {})

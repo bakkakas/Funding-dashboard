@@ -9,7 +9,7 @@ import {
   STANDARD_USDT_DISPLAY_ASSETS,
   SUPABASE_ANON_KEY,
   SUPABASE_FUNCTIONS_BASE_URL,
-} from './config.js';
+} from './config.js?v=2';
 import { accountFromSession, authClient } from './auth.js?v=1';
 import { fetchLiveLatest, loadDashboardData } from './api.js?v=5';
 import {
@@ -636,6 +636,9 @@ import { state } from './state.js';
         pair.historyLoading=true;
         fundingDataRepository.history(pair).catch(e=>{pair.historyError=e.message;}).finally(()=>{pair.historyLoading=false;if(state.data.pairs[state.selectedPair]===pair)render();});
       }
+      const scopeNote=document.getElementById('fundingHistoryScope');
+      scopeNote.hidden=!pair.historyStartTime;
+      scopeNote.textContent=pair.historyStartTime?(state.lang==='en'?'History since 2026-11-20 UTC · excludes pre-IPO contracts. Variational accumulates snapshots from addition.':'이력: 2026-11-20 UTC부터 · 상장 전 계약 제외. Variational은 추가 이후 관측치를 누적해.') : '';
       const windowSummary=pair.windows[state.selectedWindow];
       const rows=getFilteredRows(pair);
       const latest=getLatestForPair(state.selectedPair, pair);

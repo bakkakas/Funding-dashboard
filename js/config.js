@@ -10,6 +10,7 @@ export const ORBS_PERPS_PREMIUM_INDEX_URL = 'https://perps.thena.fi/api/proxy/fa
 export const ORBS_PERPS_AGGREGATED_FUNDING_URL = 'https://perps.thena.fi/api/solver/aggregatedFundingData?chainId=0';
 
 export const ASSET_LOGO_DOMAINS = {
+  ANT:'anthropic.com',
   AAPL:'apple.com',
   AMZN:'amazon.com',
   BABA:'alibaba.com',
@@ -53,6 +54,7 @@ export const ANALYTICS_BACKEND_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANO
 export const COMPARISON_INTERVAL_HOURS = 8;
 export const STANDARD_USDT_DISPLAY_ASSETS = new Set(['BTC','ETH','SOL','BNB']);
 export const ASSET_NAME_OVERRIDES = {
+  ANT: { ko:'앤트로픽 (Anthropic)', en:'Anthropic' },
   SAMSUNG: { ko:'삼성전자', en:'Samsung Electronics' },
   SKHYNIX: { ko:'SK하이닉스', en:'SK hynix' },
 };
