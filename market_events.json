@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T03:42:45.582220+00:00",
+  "updatedAt": "2026-12-30T01:53:01.808140+00:00",
   "timezone": "Asia/Seoul",
   "windowDays": 30,
   "sources": {
     "fed": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -121,7 +121,7 @@
       ]
     },
     "bls": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "fallback",
       "primaryError": "HTTPError",
       "provider": "TradingView economic calendar",
@@ -216,20 +216,9 @@
       ]
     },
     "bea": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
-        {
-          "id": "pce:2026-09-30",
-          "series": "pce",
-          "name": "미국 PCE",
-          "date": "2026-09-30",
-          "sourceDate": "2026-09-30",
-          "startsAt": "2026-09-30T12:30:00+00:00",
-          "status": "confirmed",
-          "sourceUrl": "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics",
-          "dateNote": "Personal Income and Outlays, August 2026"
-        },
         {
           "id": "pce:2026-10-29",
           "series": "pce",
@@ -398,7 +387,7 @@
       ]
     },
     "ecb": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -462,6 +451,17 @@
           "name": "ECB 금리 결정",
           "date": "2027-09-09",
           "sourceDate": "2027-09-09",
+          "startsAt": null,
+          "status": "confirmed",
+          "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+          "dateNote": "통화정책 회의 최종일"
+        },
+        {
+          "id": "ecb:2027-10-28",
+          "series": "ecb",
+          "name": "ECB 금리 결정",
+          "date": "2027-10-28",
+          "sourceDate": "2027-10-28",
           "startsAt": null,
           "status": "confirmed",
           "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
@@ -569,7 +569,7 @@
       ]
     },
     "boj": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -685,7 +685,7 @@
       ]
     },
     "bok": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -713,7 +713,7 @@
       ]
     },
     "samsung": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -730,7 +730,7 @@
       ]
     },
     "hynix": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -753,7 +753,7 @@
       "error": "TimeoutError"
     },
     "elections": {
-      "checkedAt": "2026-12-29T03:42:45.582220+00:00",
+      "checkedAt": "2026-12-30T01:53:01.808140+00:00",
       "status": "ok",
       "events": [
         {
@@ -796,19 +796,6 @@
     "nasdaq"
   ],
   "events": [
-    {
-      "id": "pce:2026-09-30",
-      "series": "pce",
-      "name": "미국 PCE",
-      "date": "2026-09-30",
-      "sourceDate": "2026-09-30",
-      "startsAt": "2026-09-30T12:30:00+00:00",
-      "status": "confirmed",
-      "sourceUrl": "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics",
-      "dateNote": "Personal Income and Outlays, August 2026",
-      "sourceKey": "bea",
-      "stale": false
-    },
     {
       "id": "jobs:2026-10-02",
       "series": "jobs",
@@ -1415,6 +1402,19 @@
       "sourceUrl": "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics",
       "dateNote": "Personal Income and Outlays, August 2027",
       "sourceKey": "bea",
+      "stale": false
+    },
+    {
+      "id": "ecb:2027-10-28",
+      "series": "ecb",
+      "name": "ECB 금리 결정",
+      "date": "2027-10-28",
+      "sourceDate": "2027-10-28",
+      "startsAt": null,
+      "status": "confirmed",
+      "sourceUrl": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "dateNote": "통화정책 회의 최종일",
+      "sourceKey": "ecb",
       "stale": false
     },
     {
