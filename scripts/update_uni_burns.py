@@ -41,6 +41,16 @@ def extract(html):
     # This page footer is UTC, distinct from fee-feed and hooks timestamps.
     text='\n'.join(decoded)
     stamp=re.search(r'Data updated.{0,240}?"children":"([0-9/]+, [0-9:]+)"',text)
+    if not stamp:
+        # Next.js may stream the footer timestamp as a nested span prop and
+        # append the explicit UTC label instead of embedding it in the text.
+        for value in records:
+            child=value.get('children') if isinstance(value,dict) else None
+            if not isinstance(child,str):continue
+            match=re.fullmatch(r'([0-9]{1,2}/[0-9]{1,2}/[0-9]{4}, [0-9]{2}:[0-9]{2}:[0-9]{2})(?: UTC)?',child)
+            if match:
+                stamp=match
+                break
     if not stamp:raise ValueError('Missing source update timestamp')
     asof=dt.datetime.strptime(stamp.group(1),'%m/%d/%Y, %H:%M:%S').replace(tzinfo=dt.timezone.utc)
     return history[0],pies[0],events,asof
